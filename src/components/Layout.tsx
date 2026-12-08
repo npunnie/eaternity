@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router'
 import { vi } from '../i18n/vi'
 import { BottomNav } from './BottomNav'
-import { Decor } from './Decor'
 import { LeafIcon } from './Icons'
 import { Sidebar } from './Sidebar'
 
@@ -10,7 +9,6 @@ import { Sidebar } from './Sidebar'
 export function Layout() {
   return (
     <div className="relative isolate min-h-dvh lg:flex">
-      <Decor />
       <Sidebar />
       <div className="min-w-0 flex-1 pb-20 lg:pb-0">
         <header className="sticky top-0 z-10 border-b border-line bg-cream/95 backdrop-blur lg:hidden">

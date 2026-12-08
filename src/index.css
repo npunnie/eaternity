@@ -1,20 +1,35 @@
 @import 'tailwindcss';
 
-/* Màu và font theo mẫu giao diện v2 (docs/interface/v2-dashboard-gon.jpg) */
+/* Màu và font theo Eatertinity Visual Direction: kem 60%, cam 20%, vàng 10%, nâu + xanh dương 10%. */
 @theme {
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
-  --color-brand: #1e5b3a;
-  --color-brand-strong: #123b25;
-  --color-brand-soft: #e4efdf;
-  --color-cream: #f7f5ee;
-  --color-ink: #1f2a22;
-  --color-muted: #5a6a5e;
-  --color-line: #e2e0d6;
+  --font-display: 'Fraunces', Georgia, serif;
+  --color-brand: #c43a08;
+  --color-brand-strong: #8f2a06;
+  --color-brand-soft: #fbe3d3;
+  --color-cream: #f5f0d9;
+  --color-ink: #3a220f;
+  --color-muted: #7a5236;
+  --color-line: #eadfc2;
   --color-carb: #e0a23a;
-  --color-fat: #e08a74;
+  --color-fat: #e8833a;
 }
 
 body {
   @apply text-ink font-sans antialiased;
-  background: linear-gradient(160deg, #f1f6ea 0%, #f7f5ee 45%, #eef4e6 100%) fixed;
+  /* Nền loang cam, vàng, be; không cành lá trang trí. */
+  background:
+    radial-gradient(55% 45% at 0% 38%, rgb(232 131 58 / 0.4), transparent 72%),
+    radial-gradient(50% 45% at 100% 92%, rgb(217 59 8 / 0.22), transparent 70%),
+    radial-gradient(45% 40% at 88% 4%, rgb(245 232 75 / 0.45), transparent 70%),
+    radial-gradient(50% 45% at 30% 100%, rgb(245 200 120 / 0.45), transparent 70%),
+    #f7eedb fixed;
+  background-attachment: fixed;
+}
+
+/* Tiêu đề dùng serif mềm, chữ thường vẫn là Be Vietnam Pro. */
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }

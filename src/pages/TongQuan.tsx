@@ -113,7 +113,7 @@ function TheDinhDuong({ muc, daAn }: { muc: KetQuaMucTieu | null; daAn: DinhDuon
         <div className="flex flex-col items-center gap-3">
           <VongKcal daAn={daAn.kcal} mucTieu={m.kcal} />
           <span
-            className={`rounded-full px-3 py-1 text-sm font-semibold ${con >= 0 ? 'bg-brand-soft text-brand' : 'bg-[#FBE5DF] text-[#9A3B25]'}`}
+            className={`rounded-full px-3 py-1 text-sm font-semibold ${con >= 0 ? 'bg-brand-soft text-brand' : 'bg-[#FBE5DF] text-[#8F2A06]'}`}
           >
             {con >= 0 ? t.con(so(con)) : t.vuot(so(-con))}
           </span>
@@ -136,13 +136,13 @@ function VongKcal({ daAn, mucTieu }: { daAn: number; mucTieu: number }) {
   return (
     <div className="relative size-40">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
-        <circle cx="60" cy="60" r={r} fill="none" stroke="#E9EFE4" strokeWidth="10" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="#F3E6CC" strokeWidth="10" />
         <circle
           cx="60"
           cy="60"
           r={r}
           fill="none"
-          stroke={daAn > mucTieu ? '#E08A74' : '#1E5B3A'}
+          stroke={daAn > mucTieu ? '#E8833A' : '#C43A08'}
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={chuVi}
@@ -168,7 +168,7 @@ function Thanh(props: { nhan: string; da: number; muc: number; mau: string }) {
         </span>
       </div>
       <div
-        className="mt-1.5 h-2 rounded-full bg-[#EEEDE6]"
+        className="mt-1.5 h-2 rounded-full bg-[#F0E8D6]"
         role="progressbar"
         aria-label={props.nhan}
         aria-valuemin={0}
@@ -201,8 +201,8 @@ function TheNuoc(props: { nuoc: NuocUong[]; mucTieuMl: number | null; onThem: ()
         {muc ? t.nuocMucTieu(so(da), so(muc)) : `${so(da)} ml`}
       </p>
       {muc && (
-        <div className="mt-1.5 h-2 rounded-full bg-[#EEEDE6]">
-          <div className="h-full rounded-full bg-[#4BA3D9]" style={{ width: `${tiLe * 100}%` }} />
+        <div className="mt-1.5 h-2 rounded-full bg-[#F0E8D6]">
+          <div className="h-full rounded-full bg-[#5B9BC4]" style={{ width: `${tiLe * 100}%` }} />
         </div>
       )}
       {props.nuoc.length > 0 && (

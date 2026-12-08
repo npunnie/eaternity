@@ -7,7 +7,7 @@ export const buaGiaoDien: Record<Bua, { mau: string; icon: ReactNode }> = {
     mau: 'bg-[#FFF1CC]',
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
-        <path d="M5 17a7 7 0 0 1 14 0Z" fill="#F6C945" />
+        <path d="M5 17a7 7 0 0 1 14 0Z" fill="#F5E84B" />
         <path
           d="M2 17h20M12 4v3M4.9 9.9l1.8 1.3M19.1 9.9l-1.8 1.3"
           stroke="#E0A23A"
@@ -32,11 +32,11 @@ export const buaGiaoDien: Record<Bua, { mau: string; icon: ReactNode }> = {
     ),
   },
   toi: {
-    mau: 'bg-[#E3E4FA]',
+    mau: 'bg-[#DDEBF4]',
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
-        <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="#6E6FD8" />
-        <path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6Z" fill="#F6C945" />
+        <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="#2F6E95" />
+        <path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6Z" fill="#F5E84B" />
       </svg>
     ),
   },
