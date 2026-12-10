@@ -204,7 +204,7 @@ function HopThemMon(props: { bua: Bua | null; ngay: Ngay; onDong: () => void; on
   useEffect(() => {
     if (!mo) return
     let huy = false
-    kho.timMon(tuKhoa).then((kq) => !huy && setKetQua(kq.slice(0, 20)))
+    kho.timMon(tuKhoa).then((kq) => !huy && setKetQua(kq)) // hiện hết, danh sách đã tự cuộn (max-h-80)
     return () => {
       huy = true
     }
