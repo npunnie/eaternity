@@ -83,7 +83,7 @@ Mỗi prompt lưu vào `supabase/functions/<tên hàm>/prompt.md` kèm `vi-du.js
 - Chạy lại đúng bộ thử cũ để so sánh công bằng.
 - Ghi kết quả vào bảng "Đo" trong từng `prompt.md`.
 - **Số cho pitch:**
-  - tỉ lệ `scan-food` đúng top 1 và top 3 trên 30 ảnh;
+  - tỉ lệ `scan-food` đúng trên ảnh giữ riêng của gói 1 (món ưu tiên 1: đúng tên món, top 1 và top 3; món ưu tiên 2: đúng nhóm đạm);
   - % lệch kcal của món lạ;
   - tỉ lệ `goi-y-loc` hiểu đúng.
 - Kiểm nguồn cột `so_ngay_bao_quan` trong bảng món; sai thì sửa theo mục "Tra cứu".

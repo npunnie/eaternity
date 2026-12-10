@@ -7,13 +7,14 @@ Viết ngày 9/12. Không cần GitHub, không cần biết code. Việc chia th
 - **Sheet kết quả:**
   - A tạo 1 Google Sheet tên `eaternity-ket-qua-thu`, mỗi gói một tab, chia sẻ quyền sửa cho cả nhóm.
   - Link Sheet nằm ở đầu tab này trong Google Doc của nhóm, không đăng lên chỗ công khai.
-- **Ảnh:**
-  - chụp thật, không lấy ảnh trên mạng (ảnh mạng đẹp hơn thực tế nên AI nhận đúng cao giả);
+- **Ảnh phải trông thật** (như sinh viên tự chụp bữa ăn):
+  - ưu tiên tự chụp; mỗi món nhiều ảnh khác nhau: quán khác, góc thẳng và nghiêng, sáng và tối, đủ dĩa và ăn dở;
+  - ảnh trên mạng chỉ lấy ảnh đời thường (ảnh review quán, ảnh người dùng đăng), không lấy ảnh quảng cáo, ảnh studio; ghi link nguồn; chỉ dùng trong nhóm để thử AI, không đưa vào app hay slide;
   - không có mặt người, không có giấy tờ, che số thẻ, số điện thoại trên hóa đơn.
-- **Thư mục ảnh chung trên Google Drive, đặt tên:**
-  - `mon-01.jpg`… cho ảnh món
-  - `menu-01.jpg`… cho ảnh menu
-  - `hoadon-01.jpg`, `domua-01.jpg`, `tulanh-01.jpg`… cho ảnh Kho
+- **Thư mục ảnh chung trên Google Drive:**
+  - ảnh món: mỗi món một thư mục con, ví dụ `mon/pho-bo/01.jpg`, `mon/ga-ran/01.jpg`;
+  - ảnh nguyên liệu: `nguyenlieu/cai-ngot/01.jpg`…
+  - `menu-01.jpg`… cho ảnh menu; `hoadon-01.jpg`, `domua-01.jpg`, `tulanh-01.jpg`… cho ảnh Kho.
 - **Dữ liệu người dùng thử:** không đưa tên, số điện thoại, email, MSSV của họ lên nhóm chat lớn hay mạng xã hội.
 - **Mọi số dinh dưỡng là ước tính, không thay thế tư vấn y tế.**
 
@@ -29,15 +30,24 @@ Viết ngày 9/12. Không cần GitHub, không cần biết code. Việc chia th
 
 Gói miễn phí của AI Studio có thể được Google dùng để cải thiện sản phẩm: không gửi ảnh có mặt người, giấy tờ.
 
-## Gói 1: Ảnh món ăn (hạn tối 12/12)
+## Gói 1: Ảnh món ăn (ưu tiên 1 hạn 13/12, ưu tiên 2 hạn 14/12)
 
-- **Để làm gì:** đo AI nhận đúng món bao nhiêu phần trăm (màn Chụp ảnh).
-- **Số lượng ảnh** (trừ phần đã gửi trước đó):
-  - 30 ảnh món có trong bảng món;
-  - 5 ảnh món không có trong bảng;
-  - 3 ảnh không phải đồ ăn.
-- **Đa dạng:** nhiều món, góc thẳng và nghiêng, sáng và tối, đủ dĩa và ăn dở.
-- **Ghi vào Sheet (tab Gói 1):** `anh`, `mon_thuc_te` (tên đúng như cột `ten_mon` trong bảng món; món lạ ghi tên thường gọi), `co_trong_bang` (co/khong), `nguoi_chup`.
+- **Để làm gì:** đo AI nhận đúng món ở màn Chụp ảnh. Món cơ bản mà AI đọc sai thì người dùng mất tin tưởng, nên làm ưu tiên 1 trước.
+- **Mỗi món khoảng 10 ảnh** (tối thiểu 5). Nhiều người chia nhau theo món: ghi tên mình cạnh món trong tab Gói 1 trước khi chụp để không trùng.
+- **Ưu tiên 1, món phổ biến (phải nhận đúng tên món):**
+  - có trong bảng món: Phở bò tái nạm, Phở gà, Bún bò Huế, Bún riêu cua, Hủ tiếu Nam Vang, Mì Quảng, Cơm thịt kho trứng (thịt kho tàu), Cơm sườn rim mặn ngọt, Gà rán giòn truyền thống, Khoai tây chiên vàng giòn, Mì Ý sốt bò bằm, Pizza xúc xích pepperoni, Burger bò phô mai, Gỏi cuốn tôm thịt, Bánh tráng trộn, Trà sữa handmade;
+  - chưa có trong bảng món (AI phải ra đúng tên và ước tính kcal): Cơm tấm sườn, Bánh mì thịt, Xôi mặn, Bún thịt nướng, Bún chả, Bánh cuốn, Bánh xèo, Cháo (lòng hoặc gà), Bò kho, Cơm gà xối mỡ, Cơm chiên dương châu, Mì xào.
+- **Ưu tiên 2, món chỉ cần đúng nhóm đạm** (gà / bò-heo / cá / tôm-hải sản / đậu hũ). Bò với heo coi như một nhóm, không cần phân biệt:
+  - món kho: Cơm gà kho sả, Cơm thịt kho trứng, Cơm cá kho rau muống, Cá basa kho tiêu;
+  - món chiên giòn: Gà rán giòn truyền thống, Gà viên chiên giòn, Cá chiên giòn ăn kèm khoai tây, Cơm cá chiên rau luộc;
+  - món áp chảo: Ức gà áp chảo khoai lang dưa leo, Cá phi lê áp chảo gạo lứt rau, Cá hồi áp chảo khoai lang bông cải, Tôm áp chảo bún gạo lứt xà lách, Đậu hũ áp chảo bông cải gạo lứt;
+  - món xào: Gà xào sả ớt, Cơm bò xào hành tây, Thịt ba rọi xào cải ngọt;
+  - món nước: Bún cá, Bún mọc, Bún Thái hải sản, Miến gà, Mì vịt tiềm;
+  - bánh kẹp: Burger bò hai lớp, Sandwich gà nhiều lớp.
+- **Không cần chụp (dễ nhận):** món chỉ có trứng với cơm, mì, bún, bánh mì (Cơm trứng chiên cà chua, Cơm chiên trứng hành, Mì gói trứng cải, Bánh mì ốp la, Canh cà chua trứng…), Hột vịt lộn, các món chè, đồ uống khác, yến mạch.
+- **Thêm 5 ảnh không phải đồ ăn** (bàn học, phòng, cây…).
+- **Ghi vào Sheet (tab Gói 1):** `anh` (đường dẫn trong Drive), `mon_thuc_te` (tên đúng như cột `ten_mon` trong bảng món; món ngoài bảng ghi tên thường gọi), `co_trong_bang` (co/khong), `nhom_dam` (ga / bo_heo / ca / tom / dau_hu / trung / khac), `uu_tien` (1/2), `nguon` (tu_chup hoặc link), `nguoi`.
+- **Giữ riêng để đo:** mỗi món đánh dấu 3 ảnh ở cột `giu_rieng` = co. Các ảnh này không dùng để sửa prompt, chỉ dùng để đo trước khi pitch.
 
 ## Gói 2: Ảnh menu quán (hạn 13/12)
 
@@ -52,6 +62,13 @@ Gói miễn phí của AI Studio có thể được Google dùng để cải thi
 - 10 ảnh đồ mới mua bày trên bàn. Ghi tên, số lượng thật.
 - 10 ảnh tủ lạnh hoặc kệ bếp. Ghi nguyên liệu nhìn thấy và số lượng.
 - Ghi tên nguyên liệu giống tên trong bảng món nếu có (ví dụ Trứng gà, Cà chua).
+- **Ảnh từng nguyên liệu dễ nhầm** (đồ sống, để trên bàn bếp hoặc trong tủ lạnh, mỗi loại khoảng 5–10 ảnh):
+  - rau lá: Cải ngọt, Rau bina, Rau muống, Xà lách, Hành lá;
+  - thịt sống: Thịt bò hoặc Bò nạc, Thịt heo, Thịt ba rọi, Thịt heo xay, Ức gà, Đùi gà bỏ da (chỉ cần đúng gà hay bò-heo);
+  - cá, tôm: Cá basa phi lê, Cá hồi, Cá phi lê thịt trắng, Tôm;
+  - sợi: Bún tươi, Bún gạo lứt, Mì gói, Miến Hàn Quốc;
+  - củ: Hành tây, Hành tỏi.
+- Không cần chụp riêng: Trứng gà, Cà chua, Cà rốt, Dưa leo, Chuối, Khoai lang, Bông cải xanh, Bắp cải (dễ nhận). Hàng đóng gói (sữa, sữa chua, bánh mì gói): chụp mặt có tên sản phẩm.
 
 ## Gói 4: Thử prompt AI gợi ý bộ lọc (hạn 13/12)
 
@@ -62,12 +79,13 @@ Gói miễn phí của AI Studio có thể được Google dùng để cải thi
 - **Chạy 20 câu có sẵn.** Mỗi người tự nghĩ thêm 5 câu kiểu sinh viên hay gõ (viết tắt, không dấu, lẫn tiếng Anh).
 - **Ghi vào Sheet:** `cau`, `dang_mon`, `dinh_duong`, `phong_cach`, `tu_kho`, `tu_choi` (AI trả gì), `dung_khong` (co/khong so với đáp án), `vua_y` (1–5: bộ lọc đó có đúng ý người gõ không), `gop_y`.
 
-## Gói 5: Thử prompt nhận diện món bằng ảnh (hạn 13/12)
+## Gói 5: Thử prompt nhận diện món bằng ảnh (13–14/12)
 
-- **Để làm gì:** đo tỉ lệ nhận đúng trên ảnh của gói 1.
+- **Để làm gì:** đo tỉ lệ nhận đúng trên ảnh của gói 1. Làm theo từng đợt ảnh, không cần chờ đủ.
 - **Prompt:** [scan-food/prompt.md](https://github.com/npunnie/eaternity/blob/main/supabase/functions/scan-food/prompt.md).
 - **Mỗi lần gửi:** 1 ảnh, kèm chữ `DANH_SACH_MON:` và bên dưới là cột `ten_mon` của các món (`loai = mon_an`) trong Sheet món, mỗi dòng một tên.
-- **Ghi vào Sheet:** `anh`, `mon_thuc_te`, `ai_doan_1`, `dung_top1` (co/khong), `dung_top3` (co/khong), `kcal_ai` (chỉ món lạ), `ghi_chu`.
+- **Ghi vào Sheet:** `anh`, `mon_thuc_te`, `ai_doan_1`, `dung_top1` (co/khong), `dung_top3` (co/khong), `dung_nhom_dam` (co/khong), `kcal_ai` (chỉ món ngoài bảng), `ghi_chu`.
+- **Cách tính đúng:** món ưu tiên 1 phải đúng tên món; món ưu tiên 2 chỉ cần đúng nhóm đạm. Tính riêng tỉ lệ đúng trên ảnh `giu_rieng` = co.
 
 ## Gói 6: Thử prompt ước tính món gõ tay (hạn 13/12)
 
