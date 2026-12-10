@@ -5,6 +5,7 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import type { AI } from './ai'
 import { taoAIGia } from './aiGia'
+import { taoAISupabase } from './aiSupabase'
 import type { Kho } from './kho'
 import { taoKhoSupabase } from './khoSupabase'
 import { taoKhoTam } from './khoTam'
@@ -15,4 +16,4 @@ export { homNay } from './ngay'
 
 export const kho: Kho =
   isSupabaseConfigured && supabase ? taoKhoSupabase(supabase) : taoKhoTam({ noiLuu: localStorage })
-export const ai: AI = taoAIGia()
+export const ai: AI = isSupabaseConfigured && supabase ? taoAISupabase(supabase) : taoAIGia()

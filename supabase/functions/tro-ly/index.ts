@@ -1,15 +1,13 @@
 // Hàm ✦ Trợ lý (Supabase Edge Function, chạy bằng Deno). Nhận lịch sử chat + bối cảnh từ trang web,
-// gọi Gemini với key trong Secrets (GEMINI_API_KEY), trả JSON. Trang web kiểm lại JSON (src/lib/troLy.ts).
-// Bản tạm của A: tự gọi Gemini. Khi B xong _shared/llm.ts (Việc 7), đổi hàm goiGemini thành dùng file đó.
+// gọi Gemini qua chuỗi model dùng chung (_shared/llm.ts), trả JSON. Trang web kiểm lại JSON (src/lib/troLy.ts).
 //
-// Secrets: GEMINI_API_KEY (bắt buộc), LLM_CHAIN (không bắt buộc: danh sách model ngăn bằng dấu phẩy, thử lần lượt).
+// Secrets: GEMINI_API_KEY (bắt buộc), LLM_CHAIN, LLM_TIMEOUT (không bắt buộc).
 // Đưa lên dev: npx supabase functions deploy tro-ly
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { goiLLM } from '../_shared/llm.ts'
 import { SYSTEM_PROMPT } from './prompt.ts'
 
-const MODEL_MAC_DINH = 'gemini-2.5-flash'
-const CHO_TOI_DA_MS = 25_000
 const BODY_TOI_DA = 40_000
 const TIN_NHAN_TOI_DA = 12
 
@@ -30,41 +28,6 @@ const json = (body: unknown, status: number, origin: string | null) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(origin), 'Content-Type': 'application/json' } })
 
 type TinNhan = { vai: 'nguoi' | 'tro_ly'; noi_dung: string }
-
-async function goiGemini(noiDung: { role: 'user' | 'model'; parts: { text: string }[] }[]): Promise<string | null> {
-  const key = Deno.env.get('GEMINI_API_KEY')
-  if (!key) throw new Error('Thiếu GEMINI_API_KEY trong Secrets')
-  const chuoi = (Deno.env.get('LLM_CHAIN') ?? MODEL_MAC_DINH)
-    .split(',')
-    .map((m) => m.trim())
-    .filter(Boolean)
-  for (const model of chuoi) {
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: noiDung,
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
-        }),
-        signal: AbortSignal.timeout(CHO_TOI_DA_MS),
-      })
-      // 429 hết lượt, 503 quá tải, 404 model không còn: thử model kế. 400, 401, 403: lỗi yêu cầu hoặc key, dừng.
-      if ([429, 500, 503, 404].includes(res.status)) continue
-      if (!res.ok) {
-        console.error('Gemini', model, res.status, (await res.text()).slice(0, 300))
-        return null
-      }
-      const data = await res.json()
-      const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('')
-      if (typeof text === 'string' && text.trim()) return text
-    } catch (e) {
-      console.error('Gemini', model, String(e)) // hết giờ hoặc mất mạng: thử model kế
-    }
-  }
-  return null
-}
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('Origin')
@@ -103,16 +66,16 @@ Deno.serve(async (req) => {
     ],
   }))
 
+  const kq = await goiLLM({
+    systemPrompt: SYSTEM_PROMPT,
+    contents: noiDung,
+    temperature: 0.4,
+    responseMimeType: 'application/json',
+  })
+  if (!kq.ok) return json({ ok: false, thong_bao: kq.thongBao }, kq.status, origin)
   try {
-    const text = await goiGemini(noiDung)
-    if (!text) return json({ ok: false, thong_bao: 'Trợ lý đang bận, thử lại sau vài phút.' }, 503, origin)
-    try {
-      return json({ ok: true, du_lieu: JSON.parse(text) }, 200, origin)
-    } catch {
-      return json({ ok: false, thong_bao: 'Trợ lý trả lời sai định dạng, thử hỏi lại.' }, 502, origin)
-    }
-  } catch (e) {
-    console.error(String(e))
-    return json({ ok: false, thong_bao: 'Trợ lý chưa được cấu hình.' }, 500, origin)
+    return json({ ok: true, du_lieu: JSON.parse(kq.text) }, 200, origin)
+  } catch {
+    return json({ ok: false, thong_bao: 'Trợ lý trả lời sai định dạng, thử hỏi lại.' }, 502, origin)
   }
 })
