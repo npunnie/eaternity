@@ -5,7 +5,7 @@ import { EstimateNote } from '../components/EstimateNote'
 import { GhiBangChu } from '../components/GhiBangChu'
 import { Modal } from '../components/Modal'
 import { TheCalo7Ngay } from '../components/TheCalo7Ngay'
-import { homNay, kho } from '../data'
+import { homNay, kho, luuTrenTrinhDuyet } from '../data'
 import { vi } from '../i18n/vi'
 import {
   chiaTheoBua,
@@ -146,8 +146,8 @@ export function NhatKy() {
           >
             {t.chupAnh}
           </Link>
-          <p className="text-xs text-muted">{t.duLieuMau}</p>
-          <p className="text-xs text-muted">{t.luuTam}</p>
+          {luuTrenTrinhDuyet && <p className="text-xs text-muted">{t.duLieuMau}</p>}
+          {luuTrenTrinhDuyet && <p className="text-xs text-muted">{t.luuTam}</p>}
           <EstimateNote />
         </aside>
       </div>

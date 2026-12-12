@@ -34,6 +34,8 @@ Viết lại ngày 9/12. Từ 9/12 phần của C gộp vào đây: A làm cùng
 
 ## Việc 2 (12–13/12): Nối AI thật vào màn hình
 
+**Xong 12/12:** ô "Mình đã ăn gì?" ở Nhật ký đã gọi `uoc-tinh`; nút ✦ AI gợi ý ở Gợi ý món gọi `goi-y-loc` (lỗi thì lọc bằng từ khóa: `locTuKhoa` trong `src/lib/goiYLoc.ts`). Còn lại: B deploy `uoc-tinh`, `goi-y-loc` thì link web mới dùng AI thật.
+
 Làm từng phần khi B xong hàm tương ứng.
 
 - **Chụp ảnh (sau Việc 7 của B):** B viết `aiSupabase.ts` và đổi dòng `ai` trong `src/data/index.ts`. A kiểm tra màn Chụp ảnh:
@@ -45,6 +47,8 @@ Làm từng phần khi B xong hàm tương ứng.
   - lỗi thì tự lọc bằng từ khóa.
 
 ## Việc 3 (12–13/12): Màn What-if
+
+**Xong 12/12:** trang `/what-if` (menu bên trái; điện thoại vào từ thẻ What-if ở Tổng quan). Biểu đồ vẽ bằng SVG, không thêm Recharts. Số cho biểu đồ: `src/lib/whatIfBieuDo.ts`.
 
 - Người dùng chọn hoặc gõ một thay đổi, ví dụ "đổi trà sữa thành trà không đường, 5 lần/tuần".
 - Câu gõ tay gọi `uoc-tinh` (chế độ `what_if`) để tách món cũ, món mới, số lần.

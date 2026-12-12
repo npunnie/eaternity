@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { EstimateNote } from '../components/EstimateNote'
 import { Modal } from '../components/Modal'
 import { TheMucTieu } from '../components/TheMucTieu'
+import { kho, luuTrenTrinhDuyet } from '../data'
 import {
   docHoSoDaLuu,
   hoSoTrong,
@@ -28,10 +29,20 @@ export function HoSo() {
     return daLuu ? sangNhap(daLuu) : hoSoTrong
   })
   const [loi, setLoi] = useState<LoiHoSo>({})
-  const [trangThai, setTrangThai] = useState<'' | 'daLuu' | 'conLoi'>('')
+  const [trangThai, setTrangThai] = useState<'' | 'daLuu' | 'conLoi' | 'loiLuu' | 'dangLuu'>('')
+  const daSua = useRef(false)
+
+  // Hồ sơ thật nằm trong kho (Supabase khi đã cấu hình); bản trên trình duyệt chỉ để hiện ngay lúc mở trang.
+  useEffect(() => {
+    kho
+      .docHoSo()
+      .then((h) => h && !daSua.current && setNhap(sangNhap(h)))
+      .catch(() => {})
+  }, [])
   const [hoiLai, setHoiLai] = useState(false)
 
   function doi<K extends keyof HoSoNhap>(k: K, v: HoSoNhap[K]) {
+    daSua.current = true
     setNhap((cu) => ({ ...cu, [k]: v }))
     setLoi((cu) => ({ ...cu, [k]: undefined }))
     setTrangThai('')
@@ -41,10 +52,16 @@ export function HoSo() {
   const xemTruoc = kiemTraHoSo(nhap).hoSo ?? kiemTraHoSo({ ...nhap, kcalTuChon: '' }).hoSo
   const kqXemTruoc = xemTruoc ? tinhMucTieu(xemTruoc) : null
 
-  function ghi(hoSo: HoSo) {
-    luuHoSo(hoSo)
-    setTrangThai('daLuu')
+  async function ghi(hoSo: HoSo) {
     setHoiLai(false)
+    setTrangThai('dangLuu')
+    try {
+      await kho.luuHoSo(hoSo)
+      luuHoSo(hoSo)
+      setTrangThai('daLuu')
+    } catch {
+      setTrangThai('loiLuu')
+    }
   }
 
   function luu(e: React.FormEvent) {
@@ -143,19 +160,31 @@ export function HoSo() {
 
           <button
             type="submit"
+            disabled={trangThai === 'dangLuu'}
             className="rounded-xl bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {f.luu}
           </button>
-          <p role="status" className={`-mt-2 text-sm ${trangThai === 'conLoi' ? 'text-red-700' : 'text-brand'}`}>
-            {trangThai === 'daLuu' ? f.daLuu : trangThai === 'conLoi' ? f.conLoi : ''}
+          <p
+            role="status"
+            className={`-mt-2 text-sm ${trangThai === 'conLoi' || trangThai === 'loiLuu' ? 'text-red-700' : 'text-brand'}`}
+          >
+            {trangThai === 'daLuu'
+              ? luuTrenTrinhDuyet
+                ? f.daLuu
+                : f.daLuuTaiKhoan
+              : trangThai === 'conLoi'
+                ? f.conLoi
+                : trangThai === 'loiLuu'
+                  ? f.loiLuu
+                  : ''}
           </p>
         </form>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-10">
           <TheMucTieu kq={kqXemTruoc} sua={{ value: nhap.kcalTuChon, onChange: (v) => doi('kcalTuChon', v), loi: loi.kcalTuChon }} />
           <p className="rounded-xl bg-brand-soft p-3 text-sm">{t.outOfScope}</p>
-          <p className="text-xs text-muted">{f.luuTam}</p>
+          {luuTrenTrinhDuyet && <p className="text-xs text-muted">{f.luuTam}</p>}
           <EstimateNote />
         </aside>
       </div>
