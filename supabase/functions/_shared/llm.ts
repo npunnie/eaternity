@@ -24,8 +24,8 @@ export type KetQuaLLM =
 
 export const THONG_BAO_AI_BAN = 'AI đang bận, hãy chọn món từ danh sách.'
 
-const CHUOI_MAC_DINH = ['gemini-2.5-flash', 'gemini-2.5-flash-lite']
-const TIMEOUT_MAC_DINH_MS = 25_000
+const CHUOI_MAC_DINH = ['gemini-flash-latest', 'gemini-flash-lite-latest']
+const TIMEOUT_MAC_DINH_MS = 30_000
 const MA_DUNG_NGAY = new Set([400, 401, 403])
 const MA_THU_MODEL_KE = new Set([429, 503, 404, 500, 502, 504])
 

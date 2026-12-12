@@ -2,10 +2,10 @@
 // Mọi lỗi (hết lượt, mất mạng, JSON sai) đều trả { ok: false, thongBao } bằng tiếng Việt, không ném lỗi.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { kiemTraBoLocAI, type BoLocAI } from '../lib/goiYLoc'
 import { kiemTraKetQuaScan } from '../lib/scanFood'
-import type { KetQuaAI, MonAIDoan } from '../types'
-import type { AI } from './ai'
-import { taoAIGia } from './aiGia'
+import type { Bua, KetQuaAI, MonAIDoan, MonUocTinhAI } from '../types'
+import type { AI, KetQuaWhatIfAI } from './ai'
 
 async function blobSangBase64(anh: Blob): Promise<string> {
   const bytes = new Uint8Array(await anh.arrayBuffer())
@@ -32,11 +32,35 @@ async function docThongBaoLoi(error: unknown, macDinh: string): Promise<string> 
   return macDinh
 }
 
-/** Tạo bản `AI` gọi Supabase Edge Function `scan-food` (`laGia = false`). */
-export function taoAISupabase(client: SupabaseClient): AI {
-  // Việc 8 sẽ thay phần uocTinh bằng Edge Function `uoc-tinh`.
-  const aiTamUocTinh = taoAIGia({ choMs: 0 })
+const laObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)
+const laChuoiCoNoiDung = (x: unknown): x is string => typeof x === 'string' && x.trim().length > 0
+const laSoKhongAm = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0
 
+function docMonUocTinh(raw: unknown): MonUocTinhAI | null {
+  if (!laObject(raw)) return null
+  if (!laChuoiCoNoiDung(raw.ten_mon) || !laChuoiCoNoiDung(raw.khau_phan)) return null
+  if (
+    !laSoKhongAm(raw.kcal) ||
+    !laSoKhongAm(raw.protein_g) ||
+    !laSoKhongAm(raw.carb_g) ||
+    !laSoKhongAm(raw.fat_g)
+  ) {
+    return null
+  }
+  return {
+    ten: raw.ten_mon.trim(),
+    khauPhan: raw.khau_phan.trim(),
+    dinhDuong: {
+      kcal: Math.round(raw.kcal),
+      proteinG: raw.protein_g,
+      carbG: raw.carb_g,
+      fatG: raw.fat_g,
+    },
+  }
+}
+
+/** Tạo bản `AI` gọi Supabase Edge Functions `scan-food`, `uoc-tinh`, `goi-y-loc` (`laGia = false`). */
+export function taoAISupabase(client: SupabaseClient): AI {
   async function damBaoDangNhap(): Promise<boolean> {
     const { data, error } = await client.auth.getSession()
     if (error) return false
@@ -45,40 +69,41 @@ export function taoAISupabase(client: SupabaseClient): AI {
     return !errAnon
   }
 
+  async function goiHam(
+    tenHam: string,
+    body: Record<string, unknown>,
+    loiMacDinh: string,
+  ): Promise<KetQuaAI<unknown>> {
+    const daDangNhap = await damBaoDangNhap()
+    if (!daDangNhap) {
+      return { ok: false, thongBao: 'Chưa đăng nhập được, thử tải lại trang.' }
+    }
+    const { data, error } = await client.functions.invoke(tenHam, { body })
+    if (error) {
+      const thongBao = await docThongBaoLoi(error, loiMacDinh)
+      return { ok: false, thongBao }
+    }
+    const kqRaw = data as { ok?: unknown; du_lieu?: unknown; thong_bao?: unknown } | null
+    if (!kqRaw || kqRaw.ok !== true) {
+      const thongBao =
+        kqRaw && typeof kqRaw.thong_bao === 'string' && kqRaw.thong_bao.trim() ? kqRaw.thong_bao : loiMacDinh
+      return { ok: false, thongBao }
+    }
+    return { ok: true, duLieu: kqRaw.du_lieu }
+  }
+
   return {
     laGia: false,
 
     async nhanDienMon(anh: Blob): Promise<KetQuaAI<MonAIDoan[]>> {
       try {
-        const daDangNhap = await damBaoDangNhap()
-        if (!daDangNhap) {
-          return { ok: false, thongBao: 'Chưa đăng nhập được, thử tải lại trang.' }
-        }
-
         const anhBase64 = await blobSangBase64(anh)
-        const { data, error } = await client.functions.invoke('scan-food', {
-          body: {
-            anh_base64: anhBase64,
-            mime_type: anh.type || 'image/jpeg',
-          },
-        })
-
-        if (error) {
-          const thongBao = await docThongBaoLoi(
-            error,
-            'Không nhận diện được ảnh lúc này, hãy chọn món từ danh sách.',
-          )
-          return { ok: false, thongBao }
-        }
-
-        const kqRaw = data as { ok?: unknown; du_lieu?: unknown; thong_bao?: unknown } | null
-        if (!kqRaw || kqRaw.ok !== true) {
-          const thongBao =
-            kqRaw && typeof kqRaw.thong_bao === 'string' && kqRaw.thong_bao.trim()
-              ? kqRaw.thong_bao
-              : 'Không nhận diện được ảnh lúc này, hãy chọn món từ danh sách.'
-          return { ok: false, thongBao }
-        }
+        const res = await goiHam(
+          'scan-food',
+          { anh_base64: anhBase64, mime_type: anh.type || 'image/jpeg' },
+          'Không nhận diện được ảnh lúc này, hãy chọn món từ danh sách.',
+        )
+        if (!res.ok) return res
 
         const { data: foodsData, error: foodsErr } = await client
           .from('foods')
@@ -94,7 +119,7 @@ export function taoAISupabase(client: SupabaseClient): AI {
           if (f.ten_mon && f.id) monTheoTen.set(f.ten_mon, f.id)
         }
 
-        const ketQua = kiemTraKetQuaScan(kqRaw.du_lieu, monTheoTen)
+        const ketQua = kiemTraKetQuaScan(res.duLieu, monTheoTen)
         if (ketQua === null) {
           return { ok: false, thongBao: 'Chưa nhận ra, hãy chọn món từ danh sách.' }
         }
@@ -108,11 +133,133 @@ export function taoAISupabase(client: SupabaseClient): AI {
       }
     },
 
-    async uocTinh(cacPhan) {
+    async uocTinh(cacPhan): Promise<KetQuaAI<MonUocTinhAI[]>> {
+      if (cacPhan.length === 0) return { ok: true, duLieu: [] }
       try {
-        return await aiTamUocTinh.uocTinh(cacPhan)
+        const res = await goiHam(
+          'uoc-tinh',
+          {
+            che_do: 'phan',
+            cac_phan: cacPhan.map(({ ten, donVi }) => ({ ten, don_vi: donVi })),
+          },
+          'Không ước tính được món lúc này, thử lại sau hoặc chọn món bằng tay.',
+        )
+        if (!res.ok) return res
+
+        if (!laObject(res.duLieu) || !Array.isArray(res.duLieu.ket_qua)) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+        }
+        const ketQua = res.duLieu.ket_qua
+        if (ketQua.length !== cacPhan.length) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+        }
+
+        const ds: MonUocTinhAI[] = []
+        for (const item of ketQua) {
+          if (laObject(item) && item.loi === 'khong_hieu') {
+            const lyDo = laChuoiCoNoiDung(item.ly_do) ? item.ly_do.trim() : ''
+            return {
+              ok: false,
+              thongBao: lyDo ? `${lyDo} Hãy chọn món bằng tay.` : 'Chưa hiểu, hãy chọn món bằng tay.',
+            }
+          }
+          const mon = docMonUocTinh(item)
+          if (!mon) {
+            return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+          }
+          ds.push(mon)
+        }
+
+        return { ok: true, duLieu: ds }
       } catch {
-        return { ok: false, thongBao: 'Không ước tính được món lúc này, thử lại sau.' }
+        return { ok: false, thongBao: 'Mất kết nối, thử lại sau hoặc chọn món bằng tay.' }
+      }
+    },
+
+    async uocTinhWhatIf(cau: string): Promise<KetQuaAI<KetQuaWhatIfAI>> {
+      try {
+        const res = await goiHam(
+          'uoc-tinh',
+          { che_do: 'what_if', cau },
+          'Không tính được câu What-if lúc này, thử lại sau.',
+        )
+        if (!res.ok) return res
+
+        const r = res.duLieu
+        if (!laObject(r)) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+        }
+        if (r.loi === 'khong_hieu') {
+          return {
+            ok: false,
+            thongBao: laChuoiCoNoiDung(r.ly_do) ? r.ly_do.trim() : 'Chưa hiểu, hãy chọn món bằng tay.',
+          }
+        }
+        if (!laChuoiCoNoiDung(r.mon_cu)) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+        }
+        if (r.mon_moi !== null && !laChuoiCoNoiDung(r.mon_moi)) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+        }
+        if (
+          r.so_lan_moi_tuan !== null &&
+          (typeof r.so_lan_moi_tuan !== 'number' ||
+            !Number.isInteger(r.so_lan_moi_tuan) ||
+            r.so_lan_moi_tuan < 0 ||
+            r.so_lan_moi_tuan > 21)
+        ) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+        }
+        if (!laObject(r.uoc_tinh)) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+        }
+        const uocTinhMonCu = docMonUocTinh(r.uoc_tinh.mon_cu)
+        if (!uocTinhMonCu) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+        }
+        let uocTinhMonMoi: MonUocTinhAI | null = null
+        if (r.mon_moi === null) {
+          if (r.uoc_tinh.mon_moi !== null) {
+            return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+          }
+        } else {
+          uocTinhMonMoi = docMonUocTinh(r.uoc_tinh.mon_moi)
+          if (!uocTinhMonMoi) {
+            return { ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' }
+          }
+        }
+
+        return {
+          ok: true,
+          duLieu: {
+            monCu: r.mon_cu.trim(),
+            monMoi: r.mon_moi === null ? null : r.mon_moi.trim(),
+            soLanMoiTuan: r.so_lan_moi_tuan,
+            uocTinhMonCu,
+            uocTinhMonMoi,
+          },
+        }
+      } catch {
+        return { ok: false, thongBao: 'Mất kết nối, thử lại sau hoặc chọn món bằng tay.' }
+      }
+    },
+
+    async goiYLoc(cau: string, bua: Bua): Promise<KetQuaAI<BoLocAI>> {
+      try {
+        const res = await goiHam(
+          'goi-y-loc',
+          { cau, bua },
+          'Không gợi ý được bộ lọc lúc này, hãy chọn bộ lọc bằng tay.',
+        )
+        if (!res.ok) return res
+
+        const boLoc = kiemTraBoLocAI(res.duLieu)
+        if (!boLoc) {
+          return { ok: false, thongBao: 'Chưa hiểu, hãy chọn bộ lọc bằng tay.' }
+        }
+        return { ok: true, duLieu: boLoc }
+      } catch {
+        return { ok: false, thongBao: 'Mất kết nối, hãy chọn bộ lọc bằng tay.' }
       }
     },
   }
