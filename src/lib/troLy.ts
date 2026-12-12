@@ -3,6 +3,7 @@
 // → AI chỉ CHỌN món trong danh sách ứng viên bằng id, viết lời nhắn và lời khuyên → app kiểm lại JSON
 // và tự lấy số kcal, protein từ bảng món (AI không tự đưa số).
 
+import { boDau } from '../data/ngay'
 import type { Bua, CongThuc, DangMon, DinhDuong, LoKho, MonAn, Ngay } from '../types'
 import type { CachAn } from './goiYMon'
 import { soNgayGiua } from './kho'
@@ -33,6 +34,8 @@ export type BoiCanh = {
   daAn: { kcal: number; protein_g: number; mon: { bua: Bua; ten: string }[] }
   conLai: { kcal: number; protein_g: number }
   buaConLai: Bua[]
+  /** Bữa người dùng nhắc tới trong câu vừa gửi (kể cả bữa đã qua giờ). */
+  buaDuocHoi: Bua[]
   khoCanDung: { ten: string; con_ngay: number }[]
   cheDoAn: 'binh_thuong' | 'chay'
   ungVien: UngVien[]
@@ -53,6 +56,38 @@ const BUA: readonly Bua[] = thuTuBua
 const DANG_MON: readonly DangMon[] = ['com', 'nuoc', 'banh', 'nhe', 'uong']
 const DINH_DUONG: readonly LocDinhDuong[] = ['dam', 'itkcal', 'itbeo']
 const TOI_DA_UNG_VIEN = 40
+/** Món khớp từ người dùng gõ ("bún", "phở") thêm vào ứng viên trước, tối đa bấy nhiêu món. */
+const TOI_DA_MON_KHOP_CAU = 15
+
+/** Bữa nhắc tới trong câu. So có dấu để "tôi" không thành "tối", "đổi sang" không thành "sáng". */
+export function buaTrongCau(cau: string): Bua[] {
+  const s = ` ${cau.normalize('NFC').toLocaleLowerCase('vi')} `
+  const co = (re: RegExp) => re.test(s)
+  const kq: Bua[] = []
+  if (co(/[\s,.!?]sáng[\s,.!?]/)) kq.push('sang')
+  if (co(/[\s,.!?]trưa[\s,.!?]/)) kq.push('trua')
+  if (co(/[\s,.!?](tối|chiều tối)[\s,.!?]/)) kq.push('toi')
+  if (co(/(bữa phụ|ăn vặt|ăn xế|xế chiều)/)) kq.push('phu')
+  return kq
+}
+
+/**
+ * Món có loại món người dùng gõ: so từ đầu tên món (bỏ dấu) với câu.
+ * Khớp 2 chữ đầu ("bánh mì", "hủ tiếu") xếp trước khớp 1 chữ đầu ("bún", "phở").
+ */
+export function monKhopCau(cau: string, monAn: readonly MonAn[]): MonAn[] {
+  const s = ` ${boDau(cau).replace(/[^a-z0-9]+/g, ' ')} `
+  const tu = (m: MonAn) => boDau(m.ten).replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
+  const hai: MonAn[] = []
+  const mot: MonAn[] = []
+  for (const m of monAn) {
+    if (m.loai !== 'mon_an') continue
+    const [a, b] = tu(m)
+    if (b && s.includes(` ${a} ${b} `)) hai.push(m)
+    else if (a && a.length >= 2 && s.includes(` ${a} `)) mot.push(m)
+  }
+  return [...hai, ...mot]
+}
 
 /** Bữa còn lại hôm nay: bữa chưa ghi món và chưa qua giờ (bữa phụ luôn còn). */
 export function buaConLai(gio: number, daGhi: ReadonlySet<Bua>): Bua[] {
@@ -94,13 +129,27 @@ export type DauVaoBoiCanh = {
   daAn: DinhDuong
   monDaAn: { bua: Bua; ten: string }[]
   cheDoAn: 'binh_thuong' | 'chay'
+  /** Câu người dùng vừa gửi: lấy bữa được hỏi và món khớp loại món người dùng gõ. */
+  cau?: string
 }
 
-/** Gom bối cảnh gửi AI. Ứng viên: mỗi bữa còn lại lấy 12 món điểm cao nhất (Meal Picker), gộp, tối đa 40. */
+/**
+ * Gom bối cảnh gửi AI. Ứng viên, tối đa 40:
+ * - trước hết các món khớp loại món trong câu (tối đa 15, xếp theo Meal Picker của bữa được hỏi);
+ * - rồi mỗi bữa (bữa được hỏi, hoặc bữa còn lại) lấy 12 món điểm cao nhất.
+ */
 export function taoBoiCanh(v: DauVaoBoiCanh): BoiCanh {
   const conLai = buaConLai(v.gio, new Set(v.monDaAn.map((m) => m.bua)))
-  const buaXet = conLai.length ? conLai : (['phu'] as Bua[])
+  const duocHoi = v.cau ? buaTrongCau(v.cau) : []
+  const buaXet = duocHoi.length ? duocHoi : conLai.length ? conLai : (['phu'] as Bua[])
   const ungVien = new Map<string, UngVien>()
+  const khop = new Set((v.cau ? monKhopCau(v.cau, v.monAn) : []).map((m) => m.id))
+  if (khop.size) {
+    const ds = chonMon({ ...v, bua: buaXet[0], cachAn: 'tat_ca' }).filter((g) =>
+      khop.has(g.kieu === 'mon' ? g.mon.id : (g.congThuc.monId ?? '')),
+    )
+    for (const g of ds.slice(0, TOI_DA_MON_KHOP_CAU)) ungVien.set(thanhUngVien(g).id, thanhUngVien(g))
+  }
   for (const bua of buaXet) {
     const ds = chonMon({ ...v, bua, cachAn: 'tat_ca' })
     for (const g of ds.slice(0, 12)) {
@@ -124,6 +173,7 @@ export function taoBoiCanh(v: DauVaoBoiCanh): BoiCanh {
       protein_g: Math.round(v.mucTieuNgay.proteinG - v.daAn.proteinG),
     },
     buaConLai: conLai,
+    buaDuocHoi: duocHoi,
     khoCanDung,
     cheDoAn: v.cheDoAn,
     ungVien: [...ungVien.values()],
@@ -139,6 +189,7 @@ export function boiCanhGuiAI(b: BoiCanh) {
     da_an: b.daAn,
     con_lai: b.conLai,
     bua_con_lai: b.buaConLai,
+    bua_duoc_hoi: b.buaDuocHoi,
     kho_can_dung: b.khoCanDung,
     che_do_an: b.cheDoAn,
     ung_vien: b.ungVien.map((u) => ({
@@ -246,7 +297,7 @@ export function docBoLoc(q: URLSearchParams): BoLoc | null {
 export function troLyGia(b: BoiCanh, chonChoBua: (bua: Bua) => UngVien[]): TraLoiTroLy {
   const daChon = new Set<string>()
   const thucDon: MonTrongThucDon[] = []
-  for (const bua of b.buaConLai.filter((x) => x !== 'phu')) {
+  for (const bua of b.buaDuocHoi.length ? b.buaDuocHoi : b.buaConLai.filter((x) => x !== 'phu')) {
     const u = chonChoBua(bua).find((x) => !daChon.has(x.id))
     if (!u) continue
     daChon.add(u.id)
