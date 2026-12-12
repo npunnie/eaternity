@@ -59,5 +59,44 @@ export function taoAIGia({ mon = monMau, choMs = 1200 }: Tuy = {}): AI {
         }),
       }
     },
+    async uocTinhWhatIf(cau) {
+      await cho()
+      return {
+        ok: true,
+        duLieu: {
+          monCu: cau.trim() || 'Trà sữa',
+          monMoi: 'Trà không đường',
+          soLanMoiTuan: 5,
+          uocTinhMonCu: {
+            ten: 'Trà sữa',
+            khauPhan: '1 ly',
+            dinhDuong: { kcal: 350, proteinG: 3, carbG: 60, fatG: 10 },
+          },
+          uocTinhMonMoi: {
+            ten: 'Trà không đường',
+            khauPhan: '1 ly',
+            dinhDuong: { kcal: 0, proteinG: 0, carbG: 0, fatG: 0 },
+          },
+        },
+      }
+    },
+    async goiYLoc(cau, bua) {
+      await cho()
+      const k = boDau(cau)
+      const dangMon = k.includes('nuoc') || k.includes('bun') || k.includes('pho') ? (['nuoc'] as const) : []
+      return {
+        ok: true,
+        duLieu: {
+          dangMon: [...dangMon],
+          phongCach: k.includes('chay') ? 'chay' : null,
+          dinhDuong: k.includes('dam') ? ['dam'] : [],
+          sapXep: [],
+          tuKho: k.includes('tu') || k.includes('kho'),
+          tim: null,
+          hieuLa: `Gợi ý giả lập cho bữa ${bua}.`,
+          tuChoi: null,
+        },
+      }
+    },
   }
 }

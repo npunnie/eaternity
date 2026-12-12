@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it, vi } from 'vitest'
+import viDuGoiYLoc from '../../supabase/functions/goi-y-loc/vi-du.json'
+import viDuUocTinh from '../../supabase/functions/uoc-tinh/vi-du.json'
 import { taoAISupabase } from './aiSupabase'
 
 type MockTuy = {
@@ -43,7 +45,7 @@ function taoMockClient(tuy: MockTuy = {}) {
   return { client, signInAnonymously, invoke, from }
 }
 
-describe('taoAISupabase', () => {
+describe('taoAISupabase - nhanDienMon', () => {
   it('có laGia = false', () => {
     const { client } = taoMockClient()
     expect(taoAISupabase(client).laGia).toBe(false)
@@ -163,5 +165,239 @@ describe('taoAISupabase', () => {
     const kq = await taoAISupabase(client).nhanDienMon(new Blob(['abc']))
     expect(kq.ok).toBe(false)
     if (!kq.ok) expect(kq.thongBao.length).toBeGreaterThan(0)
+  })
+})
+
+describe('taoAISupabase - uocTinh', () => {
+  it('gọi uoc-tinh chế độ phan và ánh xạ đúng dữ liệu', async () => {
+    const { client, invoke } = taoMockClient({
+      invokeResult: {
+        data: {
+          ok: true,
+          du_lieu: {
+            ket_qua: [viDuUocTinh.phan.ket_qua[0]],
+          },
+        },
+        error: null,
+      },
+    })
+
+    const kq = await taoAISupabase(client).uocTinh([{ ten: 'bánh căn', donVi: 'cái' }])
+    expect(invoke).toHaveBeenCalledWith('uoc-tinh', {
+      body: { che_do: 'phan', cac_phan: [{ ten: 'bánh căn', don_vi: 'cái' }] },
+    })
+    expect(kq).toEqual({
+      ok: true,
+      duLieu: [
+        {
+          ten: 'Bánh căn',
+          khauPhan: '1 cái',
+          dinhDuong: { kcal: 60, proteinG: 2.5, carbG: 8.5, fatG: 1.8 },
+        },
+      ],
+    })
+  })
+
+  it('trả lỗi tiếng Việt khi AI trả khong_hieu cho một phần', async () => {
+    const { client } = taoMockClient({
+      invokeResult: {
+        data: { ok: true, du_lieu: viDuUocTinh.phan },
+        error: null,
+      },
+    })
+
+    const kq = await taoAISupabase(client).uocTinh([
+      { ten: 'bánh căn', donVi: 'cái' },
+      { ten: 'asdfgh', donVi: null },
+    ])
+    expect(kq).toEqual({
+      ok: false,
+      thongBao: 'Không nhận ra món ăn nào trong "asdfgh". Hãy chọn món bằng tay.',
+    })
+  })
+
+  it('sai số lượng phần tử hoặc sai định dạng thì báo chưa hiểu', async () => {
+    const { client } = taoMockClient({
+      invokeResult: {
+        data: { ok: true, du_lieu: { ket_qua: [] } },
+        error: null,
+      },
+    })
+
+    const kq = await taoAISupabase(client).uocTinh([{ ten: 'bánh căn', donVi: null }])
+    expect(kq).toEqual({ ok: false, thongBao: 'Chưa hiểu, hãy chọn món bằng tay.' })
+  })
+
+  it('lỗi hàm và lỗi mạng đều trả { ok: false, thongBao } không ném exception', async () => {
+    const errClient = taoMockClient({
+      invokeResult: {
+        data: null,
+        error: {
+          context: new Response(JSON.stringify({ ok: false, thong_bao: 'AI đang bận, hãy chọn món từ danh sách.' }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        },
+      },
+    }).client
+    expect(await taoAISupabase(errClient).uocTinh([{ ten: 'bánh căn', donVi: null }])).toEqual({
+      ok: false,
+      thongBao: 'AI đang bận, hãy chọn món từ danh sách.',
+    })
+
+    const netClient = taoMockClient({ invokeReject: true }).client
+    const netKq = await taoAISupabase(netClient).uocTinh([{ ten: 'bánh căn', donVi: null }])
+    expect(netKq.ok).toBe(false)
+  })
+})
+
+describe('taoAISupabase - uocTinhWhatIf', () => {
+  it('gọi uoc-tinh chế độ what_if với ví dụ đầy đủ', async () => {
+    const { client, invoke } = taoMockClient({
+      invokeResult: {
+        data: { ok: true, du_lieu: viDuUocTinh.what_if },
+        error: null,
+      },
+    })
+
+    const kq = await taoAISupabase(client).uocTinhWhatIf('đổi trà sữa thành trà không đường 5 lần/tuần')
+    expect(invoke).toHaveBeenCalledWith('uoc-tinh', {
+      body: { che_do: 'what_if', cau: 'đổi trà sữa thành trà không đường 5 lần/tuần' },
+    })
+    expect(kq).toEqual({
+      ok: true,
+      duLieu: {
+        monCu: 'trà sữa',
+        monMoi: 'trà không đường',
+        soLanMoiTuan: 5,
+        uocTinhMonCu: {
+          ten: 'Trà sữa trân châu',
+          khauPhan: '1 ly (500 ml)',
+          dinhDuong: { kcal: 350, proteinG: 3, carbG: 60, fatG: 10.5 },
+        },
+        uocTinhMonMoi: {
+          ten: 'Trà không đường',
+          khauPhan: '1 ly (500 ml)',
+          dinhDuong: { kcal: 5, proteinG: 0, carbG: 1, fatG: 0 },
+        },
+      },
+    })
+  })
+
+  it('hỗ trợ bỏ hẳn món (mon_moi = null)', async () => {
+    const { client } = taoMockClient({
+      invokeResult: {
+        data: {
+          ok: true,
+          du_lieu: {
+            mon_cu: 'trà sữa',
+            mon_moi: null,
+            so_lan_moi_tuan: null,
+            uoc_tinh: {
+              mon_cu: viDuUocTinh.what_if.uoc_tinh.mon_cu,
+              mon_moi: null,
+            },
+          },
+        },
+        error: null,
+      },
+    })
+
+    const kq = await taoAISupabase(client).uocTinhWhatIf('bỏ trà sữa')
+    expect(kq.ok).toBe(true)
+    if (kq.ok) {
+      expect(kq.duLieu.monMoi).toBeNull()
+      expect(kq.duLieu.soLanMoiTuan).toBeNull()
+      expect(kq.duLieu.uocTinhMonMoi).toBeNull()
+    }
+  })
+
+  it('trả lỗi khi AI trả what_if_khong_hieu hoặc sai định dạng hoặc lỗi mạng', async () => {
+    const khongHieuClient = taoMockClient({
+      invokeResult: { data: { ok: true, du_lieu: viDuUocTinh.what_if_khong_hieu }, error: null },
+    }).client
+    expect(await taoAISupabase(khongHieuClient).uocTinhWhatIf('làm sao giảm cân')).toEqual({
+      ok: false,
+      thongBao: 'Câu này không phải đổi món này sang món khác.',
+    })
+
+    const saiClient = taoMockClient({
+      invokeResult: { data: { ok: true, du_lieu: { mon_cu: 'x', so_lan_moi_tuan: 99 } }, error: null },
+    }).client
+    expect(await taoAISupabase(saiClient).uocTinhWhatIf('đổi món')).toEqual({
+      ok: false,
+      thongBao: 'Chưa hiểu, hãy chọn món bằng tay.',
+    })
+
+    const netClient = taoMockClient({ invokeReject: true }).client
+    expect((await taoAISupabase(netClient).uocTinhWhatIf('đổi món')).ok).toBe(false)
+  })
+})
+
+describe('taoAISupabase - goiYLoc', () => {
+  it('gọi goi-y-loc và kiểm tra lại bằng kiemTraBoLocAI', async () => {
+    const { client, invoke } = taoMockClient({
+      invokeResult: {
+        data: { ok: true, du_lieu: viDuGoiYLoc.binh_thuong },
+        error: null,
+      },
+    })
+
+    const kq = await taoAISupabase(client).goiYLoc('món nước nhiều đạm ít béo', 'trua')
+    expect(invoke).toHaveBeenCalledWith('goi-y-loc', {
+      body: { cau: 'món nước nhiều đạm ít béo', bua: 'trua' },
+    })
+    expect(kq).toEqual({
+      ok: true,
+      duLieu: {
+        dangMon: ['nuoc'],
+        phongCach: null,
+        dinhDuong: ['dam', 'itbeo'],
+        sapXep: [],
+        tuKho: false,
+        tim: null,
+        hieuLa: 'Món nước, nhiều đạm, ít béo.',
+        tuChoi: null,
+      },
+    })
+  })
+
+  it('trả về tuChoi khi AI từ chối câu y tế', async () => {
+    const { client } = taoMockClient({
+      invokeResult: { data: { ok: true, du_lieu: viDuGoiYLoc.tu_choi }, error: null },
+    })
+
+    const kq = await taoAISupabase(client).goiYLoc('tôi bị tiểu đường nên ăn gì', 'toi')
+    expect(kq.ok).toBe(true)
+    if (kq.ok) expect(kq.duLieu.tuChoi).toContain('bác sĩ')
+  })
+
+  it('JSON sai định dạng (kiemTraBoLocAI = null), lỗi hàm, lỗi mạng đều trả { ok: false, thongBao }', async () => {
+    const saiClient = taoMockClient({
+      invokeResult: { data: { ok: true, du_lieu: { dang_mon: ['com'] } }, error: null },
+    }).client
+    expect(await taoAISupabase(saiClient).goiYLoc('ăn gì', 'sang')).toEqual({
+      ok: false,
+      thongBao: 'Chưa hiểu, hãy chọn bộ lọc bằng tay.',
+    })
+
+    const errClient = taoMockClient({
+      invokeResult: {
+        data: null,
+        error: {
+          context: new Response(JSON.stringify({ ok: false, thong_bao: 'AI đang bận, hãy chọn món từ danh sách.' }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        },
+      },
+    }).client
+    expect(await taoAISupabase(errClient).goiYLoc('ăn gì', 'sang')).toEqual({
+      ok: false,
+      thongBao: 'AI đang bận, hãy chọn món từ danh sách.',
+    })
+
+    const netClient = taoMockClient({ invokeReject: true }).client
+    expect((await taoAISupabase(netClient).goiYLoc('ăn gì', 'sang')).ok).toBe(false)
   })
 })
