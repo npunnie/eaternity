@@ -28,6 +28,46 @@ export function taoAIGia({ mon = monMau, choMs = 1200 }: Tuy = {}): AI {
   const cho = () => new Promise((r) => setTimeout(r, choMs))
   return {
     laGia: true,
+    async docMenu(anh) {
+      await cho()
+      const monAn = mon.filter((m) => m.loai === 'mon_an')
+      if (monAn.length < 3) return { ok: false, thongBao: 'AI chưa có danh sách món để so.' }
+      const i = anh.size % monAn.length
+      const lay = (k: number) => monAn[(i + k) % monAn.length]
+      return {
+        ok: true,
+        duLieu: [
+          { tenTrenMenu: lay(0).ten, gia: 35000, monId: lay(0).id, doTuTin: 0.9, uocTinh: null },
+          { tenTrenMenu: lay(1).ten, gia: 40000, monId: lay(1).id, doTuTin: 0.8, uocTinh: null },
+          { tenTrenMenu: lay(2).ten, gia: null, monId: lay(2).id, doTuTin: 0.7, uocTinh: null },
+          {
+            tenTrenMenu: 'Cơm gà xối mỡ',
+            gia: 45000,
+            monId: null,
+            doTuTin: 0.6,
+            uocTinh: { kcal: 720, proteinG: 32, carbG: 75, fatG: 32 },
+          },
+        ],
+      }
+    },
+    async quetKho(anh) {
+      await cho()
+      const nl = mon.filter((m) => m.loai === 'nguyen_lieu' && m.nhom !== 'co_san')
+      if (nl.length < 3) return { ok: false, thongBao: 'AI chưa có danh sách nguyên liệu để so.' }
+      const i = anh.size % nl.length
+      const lay = (k: number) => nl[(i + k) % nl.length]
+      return {
+        ok: true,
+        duLieu: {
+          dong: [
+            { tenGoc: lay(0).ten, monId: lay(0).id, soLuong: 2, doTuTin: 0.9, canhBao: false },
+            { tenGoc: lay(1).ten, monId: lay(1).id, soLuong: 3, doTuTin: 0.75, canhBao: false },
+            { tenGoc: lay(2).ten, monId: lay(2).id, soLuong: 1.5, doTuTin: 0.45, canhBao: true },
+          ],
+          khongKhop: ['Nước ngọt 330 ml'],
+        },
+      }
+    },
     async nhanDienMon(anh) {
       await cho()
       const monAn = mon.filter((m) => m.loai === 'mon_an')

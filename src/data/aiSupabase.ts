@@ -4,8 +4,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { kiemTraBoLocAI, type BoLocAI } from '../lib/goiYLoc'
 import { kiemTraKetQuaScan } from '../lib/scanFood'
-import type { Bua, KetQuaAI, MonAIDoan, MonUocTinhAI } from '../types'
-import type { AI, KetQuaWhatIfAI } from './ai'
+import { kiemTraKetQuaKho, type KetQuaKhoAI } from '../lib/scanKho'
+import { kiemTraKetQuaMenu } from '../lib/scanMenu'
+import type { Bua, KetQuaAI, MonAIDoan, MonMenuAI, MonUocTinhAI } from '../types'
+import type { AI, CheDoQuetKho, KetQuaWhatIfAI } from './ai'
 
 async function blobSangBase64(anh: Blob): Promise<string> {
   const bytes = new Uint8Array(await anh.arrayBuffer())
@@ -59,7 +61,7 @@ function docMonUocTinh(raw: unknown): MonUocTinhAI | null {
   }
 }
 
-/** Tạo bản `AI` gọi Supabase Edge Functions `scan-food`, `uoc-tinh`, `goi-y-loc` (`laGia = false`). */
+/** Tạo bản `AI` gọi Supabase Edge Functions `scan-food`, `scan-menu`, `scan-kho`, `uoc-tinh`, `goi-y-loc` (`laGia = false`). */
 export function taoAISupabase(client: SupabaseClient): AI {
   async function damBaoDangNhap(): Promise<boolean> {
     const { data, error } = await client.auth.getSession()
@@ -92,8 +94,54 @@ export function taoAISupabase(client: SupabaseClient): AI {
     return { ok: true, duLieu: kqRaw.du_lieu }
   }
 
+  /** Tên (đúng chữ) → id trong bảng foods, theo loại. */
+  async function tenTheoLoai(loai: 'mon_an' | 'nguyen_lieu'): Promise<Map<string, string> | null> {
+    const { data, error } = await client.from('foods').select('id, ten_mon').eq('loai', loai)
+    if (error) return null
+    return new Map(((data ?? []) as { id: string; ten_mon: string }[]).map((f) => [f.ten_mon, f.id]))
+  }
+
   return {
     laGia: false,
+
+    async docMenu(anh: Blob): Promise<KetQuaAI<MonMenuAI[]>> {
+      try {
+        const res = await goiHam(
+          'scan-menu',
+          { anh_base64: await blobSangBase64(anh), mime_type: anh.type || 'image/jpeg' },
+          'Không đọc được menu lúc này, thử lại sau.',
+        )
+        if (!res.ok) return res
+        const monTheoTen = await tenTheoLoai('mon_an')
+        if (!monTheoTen) return { ok: false, thongBao: 'Không đọc được danh sách món để đối chiếu, thử lại sau.' }
+        const kq = kiemTraKetQuaMenu(res.duLieu, monTheoTen)
+        if (kq === null) return { ok: false, thongBao: 'Chưa đọc được menu, thử chụp rõ hơn.' }
+        if (kq.length === 0) return { ok: false, thongBao: 'Không thấy menu trong ảnh, thử chụp thẳng và đủ sáng.' }
+        return { ok: true, duLieu: kq }
+      } catch {
+        return { ok: false, thongBao: 'Mất kết nối, thử lại sau.' }
+      }
+    },
+
+    async quetKho(anh: Blob, cheDo: CheDoQuetKho): Promise<KetQuaAI<KetQuaKhoAI>> {
+      try {
+        const res = await goiHam(
+          'scan-kho',
+          { anh_base64: await blobSangBase64(anh), mime_type: anh.type || 'image/jpeg', che_do: cheDo },
+          'Không đọc được ảnh lúc này, thử lại sau hoặc nhập tay.',
+        )
+        if (!res.ok) return res
+        const nlTheoTen = await tenTheoLoai('nguyen_lieu')
+        if (!nlTheoTen) return { ok: false, thongBao: 'Không đọc được danh sách nguyên liệu để đối chiếu, thử lại sau.' }
+        const kq = kiemTraKetQuaKho(res.duLieu, nlTheoTen)
+        if (kq === null) return { ok: false, thongBao: 'Chưa đọc được ảnh, thử chụp rõ hơn hoặc nhập tay.' }
+        if (kq.dong.length === 0 && kq.khongKhop.length === 0)
+          return { ok: false, thongBao: 'Không thấy thực phẩm trong ảnh, thử chụp rõ hơn hoặc nhập tay.' }
+        return { ok: true, duLieu: kq }
+      } catch {
+        return { ok: false, thongBao: 'Mất kết nối, thử lại sau hoặc nhập tay.' }
+      }
+    },
 
     async nhanDienMon(anh: Blob): Promise<KetQuaAI<MonAIDoan[]>> {
       try {

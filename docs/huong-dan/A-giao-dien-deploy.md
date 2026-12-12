@@ -92,6 +92,8 @@ Mỗi prompt lưu vào `supabase/functions/<tên hàm>/prompt.md` kèm `vi-du.js
 
 ## Việc 7 (14–16/12): Màn Menu quán và Nhập Kho bằng ảnh
 
+**Xong giao diện 12/12:** trang `/menu-quan` (nút 📷 ở Gợi ý món) và `/nhap-kho-anh` (nút 📷 ở Kho), chạy được với AI giả lập. Xếp nhãn: `src/lib/menuQuan.ts`. Còn lại: B viết 2 hàm Supabase (Việc 9 của B), rồi thử trên link web.
+
 - **Menu quán:**
   - nút trong Gợi ý món: chụp menu, ra danh sách món kèm nhãn Nên chọn / Được / Không hợp;
   - bấm một món thì ghi vào Nhật ký hoặc lên món.

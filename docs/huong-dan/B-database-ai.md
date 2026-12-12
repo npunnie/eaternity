@@ -69,7 +69,9 @@ Làm giống Việc 7: dùng `_shared/llm.ts`, kiểm JSON, giới hạn lượt
 
 Prompt đã có (12/12): `supabase/functions/scan-menu/` và `scan-kho/`, mỗi thư mục có `prompt.md` (đọc trước: đầu vào gửi Gemini ghi ở đầu file), `prompt.ts` (dùng trong `index.ts`), `vi-du.json`. Làm giống Việc 7 (copy `scan-food/index.ts` rồi sửa). Nguyên tắc: AI chỉ nhận diện hoặc chọn tên có sẵn; số dinh dưỡng và hạn dùng lấy từ bảng.
 
-- **Hàm kiểm JSON có sẵn** (thêm vào `aiSupabase.ts` giống `scanFood`): `kiemTraKetQuaMenu` (`src/lib/scanMenu.ts`), `kiemTraKetQuaKho` (`src/lib/scanKho.ts`).
+- **Phía trang web đã xong** (A, 12/12): `aiSupabase.ts` có `docMenu` và `quetKho`, kiểm JSON bằng `kiemTraKetQuaMenu`, `kiemTraKetQuaKho`. B chỉ cần viết `index.ts` cho 2 hàm.
+- **Hàm nhận:** `scan-menu`: `{ anh_base64, mime_type }`; `scan-kho`: `{ anh_base64, mime_type, che_do }` (`hoa_don` | `anh_do_moi` | `kiem_ke`).
+- **Hàm trả:** giống `scan-food`: `{ ok: true, du_lieu: <JSON của Gemini> }` hoặc `{ ok: false, thong_bao }`.
 - **`scan-menu`:**
   - nhận ảnh menu, trả danh sách món kèm giá in trên menu (chỉ để hiện);
   - món khớp bảng món dùng số của bảng; món lạ kèm số ước tính (`la_uoc_tinh = true`).

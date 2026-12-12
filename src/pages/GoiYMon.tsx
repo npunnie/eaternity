@@ -100,6 +100,12 @@ export function GoiYMon() {
       >
         {t.lenMon}
       </Link>
+      <Link
+        to="/menu-quan"
+        className="self-start rounded-xl border border-brand bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-brand-soft"
+      >
+        {t.chupMenu}
+      </Link>
 
       {tuTroLy && (
         <p className="rounded-xl bg-[#EEF5FA] px-4 py-3 text-sm text-[#235673] lg:max-w-3xl">{t.locTuTroLy}</p>
