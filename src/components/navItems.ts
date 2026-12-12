@@ -9,5 +9,6 @@ export const navItems = [
   { to: '/goi-y-mon', label: vi.nav.goiYMon, Icon: SparkIcon, activeBg: 'bg-[#F1E8FC]' },
   { to: '/kho', label: vi.nav.kho, Icon: FridgeIcon, activeBg: 'bg-[#E1EEF7]' },
   { to: '/tro-ly', label: vi.nav.troLy, Icon: ChatIcon, activeBg: 'bg-[#E1EEF7]', chiMayTinh: true },
+  { to: '/what-if', label: vi.nav.whatIf, Icon: SparkIcon, activeBg: 'bg-[#FFF0DC]', chiMayTinh: true },
   { to: '/ho-so', label: vi.nav.hoSo, Icon: UserIcon, activeBg: 'bg-[#E3EFFA]' },
 ]

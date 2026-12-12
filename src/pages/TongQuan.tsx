@@ -118,6 +118,19 @@ export function TongQuan() {
             </section>
 
             <TheNuoc nuoc={dl.nuoc} mucTieuMl={dl.muc?.mucTieu.nuocMl ?? null} onThem={themNuoc} onBo={boNuocCuoi} />
+
+            <Link
+              to="/what-if"
+              className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-brand/30 lg:p-6"
+            >
+              <span className="flex-1">
+                <span className="block font-bold">{t.whatIf}</span>
+                <span className="block text-sm text-muted">{t.whatIfMoTa}</span>
+              </span>
+              <span className="text-brand" aria-hidden="true">
+                →
+              </span>
+            </Link>
           </div>
         </div>
       )}
@@ -134,7 +147,7 @@ function TheHanDung({ lo, tenMon }: { lo: LoKho[]; tenMon: Map<string, string> }
   const gap = xepTheoHan(lo).filter((l) => l.soLuong > 0 && soNgayGiua(ngay, l.hanDung) <= 1)
   return (
     <section role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-4">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
         <h2 className="font-bold text-red-800">{t.canDungNgay(gap.length)}</h2>
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-red-900">
           {gap.map((l) => (

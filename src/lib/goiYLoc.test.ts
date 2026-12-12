@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import boThu from '../../supabase/functions/goi-y-loc/bo-thu.json'
 import viDu from '../../supabase/functions/goi-y-loc/vi-du.json'
-import { boLocTrong, kiemTraBoLocAI } from './goiYLoc'
+import { boLocTrong, khopPhongCach, khopTim, kiemTraBoLocAI, locTuKhoa } from './goiYLoc'
 
 // Mong đợi trong bo-thu.json không có hieu_la (câu tự do) và tu_choi là true/false: đổi sang dạng AI trả.
 const thanhJSON = (m: Record<string, unknown>) => ({
@@ -69,5 +69,31 @@ describe('bộ thử goi-y-loc: mong đợi đúng định dạng', () => {
   })
   it.each([...boThu.kho_hieu, ...boThu.tu_choi])('trống: $cau', ({ mong_doi }) => {
     expect(boLocTrong(kiemTraBoLocAI(thanhJSON(mong_doi))!)).toBe(true)
+  })
+})
+
+describe('dùng bộ lọc trên màn Gợi ý món', () => {
+  it('phong cách theo nhãn món', () => {
+    expect(khopPhongCach(['mon_tay'], 'tay')).toBe(true)
+    expect(khopPhongCach(['mon_tay'], 'viet')).toBe(false)
+    expect(khopPhongCach([], 'viet')).toBe(true)
+    expect(khopPhongCach(['chay'], 'chay')).toBe(true)
+    expect(khopPhongCach(['nhieu_rau'], 'healthy')).toBe(true)
+    expect(khopPhongCach(['nhieu_dam'], 'ngot')).toBe(false)
+    expect(khopPhongCach([], null)).toBe(true)
+  })
+  it('tìm theo tên không phân biệt dấu', () => {
+    expect(khopTim('Bún bò Huế', 'bun bo')).toBe(true)
+    expect(khopTim('Phở gà', 'Bún')).toBe(false)
+    expect(khopTim('Phở gà', null)).toBe(true)
+  })
+  it('từ khóa khi AI lỗi', () => {
+    expect(locTuKhoa('trưa muốn ăn bún, nhiều đạm ít béo')).toMatchObject({
+      dangMon: ['nuoc'],
+      dinhDuong: ['dam', 'itbeo'],
+      tuKho: false,
+    })
+    expect(locTuKhoa('nấu gì từ đồ trong tủ lạnh, ăn chay')).toMatchObject({ tuKho: true, phongCach: 'chay' })
+    expect(boLocTrong(locTuKhoa('hôm nay buồn quá'))).toBe(true)
   })
 })

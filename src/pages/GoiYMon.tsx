@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { buaGiaoDien } from '../components/BuaGiaoDien'
 import { EstimateNote } from '../components/EstimateNote'
 import { Modal } from '../components/Modal'
-import { homNay, kho } from '../data'
+import { ai, homNay, kho } from '../data'
 import { anMon, nauCongThuc } from '../data/hanhDong'
 import { vi } from '../i18n/vi'
 import { lapDanhSachDiCho } from '../lib/diCho'
+import { khopPhongCach, khopTim, locTuKhoa, type BoLocAI, type PhongCach } from '../lib/goiYLoc'
 import { buaTheoGio, type Bua, type CachAn } from '../lib/goiYMon'
 import { tapCoSan, trangThaiCongThuc } from '../lib/kho'
 import { chonMon, type GoiY, type LocDinhDuong, type TieuChiSapXep } from '../lib/mealPicker'
@@ -22,8 +23,15 @@ const so = (n: number) => Math.round(n).toLocaleString('vi-VN')
 const mucTieuTam: DinhDuong = { kcal: 2000, proteinG: 60, carbG: 260, fatG: 65 }
 
 type DuLieu = { mon: MonAn[]; congThuc: CongThuc[]; lo: LoKho[]; hoSo: HoSo | null; daAn: DinhDuong }
-type Loc = { dangMon: DangMon[]; dinhDuong: LocDinhDuong[]; sapXep: TieuChiSapXep[] }
-const locMacDinh: Loc = { dangMon: [], dinhDuong: [], sapXep: [] }
+type Loc = {
+  dangMon: DangMon[]
+  dinhDuong: LocDinhDuong[]
+  sapXep: TieuChiSapXep[]
+  /** Từ ✦ AI gợi ý: phong cách (theo nhãn món) và từ tìm trong tên món. */
+  phongCach: PhongCach | null
+  tim: string | null
+}
+const locMacDinh: Loc = { dangMon: [], dinhDuong: [], sapXep: [], phongCach: null, tim: null }
 
 export function GoiYMon() {
   const ngay = homNay()
@@ -35,7 +43,7 @@ export function GoiYMon() {
   const [cachAn, setCachAn] = useState<CachAn>(() => tuTroLy?.cachAn ?? 'tat_ca')
   const [nauTuKho, setNauTuKho] = useState(() => thamSo.get('kho') === '1')
   const [loc, setLoc] = useState<Loc>(() =>
-    tuTroLy ? { dangMon: tuTroLy.dangMon, dinhDuong: tuTroLy.dinhDuong, sapXep: [] } : locMacDinh,
+    tuTroLy ? { ...locMacDinh, dangMon: tuTroLy.dangMon, dinhDuong: tuTroLy.dinhDuong } : locMacDinh,
   )
   const [mo, setMo] = useState<'' | 'bua' | 'loc'>('')
   const [chiTiet, setChiTiet] = useState<GoiY | null>(null)
@@ -43,6 +51,10 @@ export function GoiYMon() {
   const [loi, setLoi] = useState('')
   const [baoXong, setBaoXong] = useState('')
   const [lanTai, setLanTai] = useState(0)
+  const [cauAI, setCauAI] = useState('')
+  const [dangHoiAI, setDangHoiAI] = useState(false)
+  /** Dòng ✦ báo AI đã hiểu gì (hoặc lỗi, từ chối). */
+  const [baoAI, setBaoAI] = useState('')
 
   useEffect(() => {
     let huy = false
@@ -60,6 +72,7 @@ export function GoiYMon() {
   const mucTieuNgay = dl?.hoSo ? tinhMucTieu(dl.hoSo).mucTieu : mucTieuTam
   const coSan = useMemo(() => tapCoSan(dl?.mon ?? []), [dl])
   const tenMon = useMemo(() => new Map((dl?.mon ?? []).map((m) => [m.id, m.ten])), [dl])
+  const monTheoId = useMemo(() => new Map((dl?.mon ?? []).map((m) => [m.id, m])), [dl])
   const ds = dl
     ? chonMon({
         monAn: dl.mon,
@@ -75,12 +88,40 @@ export function GoiYMon() {
         dangMon: loc.dangMon,
         dinhDuong: loc.dinhDuong,
         sapXep: loc.sapXep,
+      }).filter((g) => {
+        const ten = g.kieu === 'mon' ? g.mon.ten : g.congThuc.ten
+        const nhan = g.kieu === 'mon' ? g.mon.nhan : ((g.congThuc.monId ? monTheoId.get(g.congThuc.monId)?.nhan : null) ?? [])
+        return khopPhongCach(nhan, loc.phongCach) && khopTim(ten, loc.tim)
       })
     : null
   const soMonDuDo = dl
     ? dl.congThuc.filter((c) => trangThaiCongThuc(c, dl.lo, coSan, ngay).thieu.length === 0).length
     : 0
-  const soLoc = loc.dangMon.length + loc.dinhDuong.length + loc.sapXep.length
+  const soLoc =
+    loc.dangMon.length + loc.dinhDuong.length + loc.sapXep.length + (loc.phongCach ? 1 : 0) + (loc.tim ? 1 : 0)
+
+  const datBoLoc = (b: BoLocAI) => {
+    setLoc({ dangMon: b.dangMon, dinhDuong: b.dinhDuong, sapXep: b.sapXep, phongCach: b.phongCach, tim: b.tim })
+    setNauTuKho(b.tuKho)
+  }
+
+  async function hoiAI(e: FormEvent) {
+    e.preventDefault()
+    const cau = cauAI.trim()
+    if (!cau) return
+    setDangHoiAI(true)
+    setBaoAI('')
+    try {
+      const kq = await ai.goiYLoc(cau, bua)
+      if (kq.ok && kq.duLieu.tuChoi) return setBaoAI(kq.duLieu.tuChoi)
+      // AI lỗi hoặc hết lượt: tự lọc bằng từ khóa trong câu.
+      const b = kq.ok ? kq.duLieu : locTuKhoa(cau)
+      datBoLoc(b)
+      setBaoAI(kq.ok ? b.hieuLa || t.aiDaLoc : t.aiLocTuKhoa)
+    } finally {
+      setDangHoiAI(false)
+    }
+  }
 
   const xong = (thongBao: string) => {
     setChiTiet(null)
@@ -202,6 +243,36 @@ export function GoiYMon() {
         </button>
       </div>
 
+      <form onSubmit={hoiAI} className="flex gap-2 lg:max-w-3xl">
+        <input
+          type="text"
+          aria-label={t.aiGoiY}
+          autoComplete="off"
+          value={cauAI}
+          placeholder={t.aiGoiYViDu}
+          onChange={(e) => setCauAI(e.target.value)}
+          className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
+        />
+        <button
+          type="submit"
+          disabled={dangHoiAI || !cauAI.trim()}
+          className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white hover:bg-brand-strong disabled:opacity-60"
+        >
+          {dangHoiAI ? t.aiDangLoc : t.aiGoiY}
+        </button>
+      </form>
+      {baoAI && (
+        <p role="status" className="flex items-center gap-2 rounded-xl bg-[#EEF5FA] px-4 py-3 text-sm text-[#235673] lg:max-w-3xl">
+          <span className="flex-1">
+            ✦ {baoAI}
+            {ai.laGia && ` ${t.aiGia}`}
+          </span>
+          <button type="button" onClick={() => setBaoAI('')} aria-label={t.dong} className="text-lg">
+            ×
+          </button>
+        </p>
+      )}
+
       {!ds && !loi && <p className="text-sm text-muted">{t.dangTai}</p>}
       {ds && ds.length === 0 && <p className="text-sm text-muted">{t.khongCoMon}</p>}
       {ds && ds.length > 0 && (
@@ -264,6 +335,18 @@ export function GoiYMon() {
           onDoi={(v) => setLoc((l) => ({ ...l, sapXep: v }))}
           thuTu
         />
+        {(loc.phongCach || loc.tim) && (
+          <p className="text-sm">
+            ✦ {[loc.phongCach && t.phongCachLuaChon[loc.phongCach], loc.tim && t.timTen(loc.tim)].filter(Boolean).join(' · ')}{' '}
+            <button
+              type="button"
+              onClick={() => setLoc((l) => ({ ...l, phongCach: null, tim: null }))}
+              className="font-medium text-brand"
+            >
+              {t.boChon}
+            </button>
+          </p>
+        )}
         <div className="flex justify-between gap-2">
           <button type="button" onClick={() => setLoc(locMacDinh)} className="text-sm font-medium text-brand">
             {t.boChon}
