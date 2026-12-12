@@ -59,6 +59,15 @@ Làm từng phần khi B xong hàm tương ứng.
 
 ## Việc 4 (13/12): Công thức nấu vào database
 
+**Script đã có (12/12), chờ dữ liệu Gói 7.** Khi người phụ giúp xong:
+1. Sheet → tab Gói 7 → Tệp → Tải xuống → CSV. Lưu thành `supabase/seed/recipes.csv`.
+2. Chạy `npm run recipes-sql`. Có lỗi thì script in theo số dòng trên Sheet: sửa trên Sheet, tải lại, chạy lại.
+3. Hết lỗi thì có `supabase/seed/recipes.sql`. Mở PR gồm cả `recipes.csv` và `recipes.sql`.
+4. B dán `recipes.sql` vào SQL Editor (dev rồi prod, sau `foods.sql`). Chạy lại nhiều lần được: công thức trùng tên được cập nhật, thực đơn đã lên không mất.
+5. Đúng khi: Gợi ý món → Tự nấu có công thức; Nấu từ Kho báo "… món đủ đồ".
+
+Yêu cầu ban đầu giữ dưới đây để đối chiếu.
+
 - Bảng `recipes` đang trống, nên Tự nấu, Nấu từ Kho và Đi chợ chưa có công thức.
 - Người phụ giúp viết công thức cho 37 món tự nấu (gói 7, Sheet chung).
 - A nhờ Claude Code viết script giống `npm run foods-sql`: đọc CSV của gói 7, tạo `supabase/seed/recipes.sql` (recipes + recipe_ingredients, tìm `food_id` và `mon_id` theo tên).

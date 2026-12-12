@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests",
     "check-foods": "node scripts/check-foods.ts",
-    "foods-sql": "node scripts/foods-sql.ts"
+    "foods-sql": "node scripts/foods-sql.ts",
+    "recipes-sql": "node scripts/recipes-sql.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
