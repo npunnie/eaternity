@@ -16,4 +16,6 @@ export { homNay } from './ngay'
 
 export const kho: Kho =
   isSupabaseConfigured && supabase ? taoKhoSupabase(supabase) : taoKhoTam({ noiLuu: localStorage })
+/** true khi chưa cấu hình Supabase: dữ liệu lưu trên trình duyệt, danh sách món là dữ liệu mẫu. */
+export const luuTrenTrinhDuyet = !(isSupabaseConfigured && supabase)
 export const ai: AI = isSupabaseConfigured && supabase ? taoAISupabase(supabase) : taoAIGia()
