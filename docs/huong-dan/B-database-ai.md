@@ -67,14 +67,16 @@ Làm giống Việc 7: dùng `_shared/llm.ts`, kiểm JSON, giới hạn lượt
 
 ## Việc 9 (14–16/12): Hàm scan-menu và scan-kho
 
-Prompt do phần C viết (Việc 5 trong file A + C), lưu ở `supabase/functions/<tên hàm>/`. Làm giống Việc 7. Nguyên tắc: AI chỉ nhận diện hoặc chọn tên có sẵn; số dinh dưỡng và hạn dùng lấy từ bảng.
+Prompt đã có (12/12): `supabase/functions/scan-menu/` và `scan-kho/`, mỗi thư mục có `prompt.md` (đọc trước: đầu vào gửi Gemini ghi ở đầu file), `prompt.ts` (dùng trong `index.ts`), `vi-du.json`. Làm giống Việc 7 (copy `scan-food/index.ts` rồi sửa). Nguyên tắc: AI chỉ nhận diện hoặc chọn tên có sẵn; số dinh dưỡng và hạn dùng lấy từ bảng.
 
+- **Hàm kiểm JSON có sẵn** (thêm vào `aiSupabase.ts` giống `scanFood`): `kiemTraKetQuaMenu` (`src/lib/scanMenu.ts`), `kiemTraKetQuaKho` (`src/lib/scanKho.ts`).
 - **`scan-menu`:**
   - nhận ảnh menu, trả danh sách món kèm giá in trên menu (chỉ để hiện);
   - món khớp bảng món dùng số của bảng; món lạ kèm số ước tính (`la_uoc_tinh = true`).
 - **`scan-kho`:**
   - một hàm, 3 chế độ: hóa đơn, ảnh đồ mới mua, kiểm kê tủ lạnh;
-  - chỉ trả tên nguyên liệu có trong bảng món, số lượng, đơn vị, độ tự tin;
+  - gửi kèm `CHE_DO` và danh sách nguyên liệu (`loai = nguyen_lieu`, `nhom` khác `co_san`) dạng `Tên | 1 phần = khau_phan (khau_phan_g g)`;
+  - AI trả số phần theo khẩu phần, cùng đơn vị với `kho_lo.so_luong`;
   - chỉ ghi vào `kho_lo` sau khi người dùng xác nhận.
 - **18h ngày 16/12:** hàm nào chưa chạy trên link web thì bỏ (`scan-kho` bỏ trước).
 

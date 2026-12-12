@@ -160,7 +160,7 @@ export type NuocUong = {
   ml: number
 }
 
-// ---------- Kết quả AI (hàm scan-food, scan-menu, uoc-tinh của B) ----------
+// ---------- Kết quả AI (hàm scan-food, scan-menu, scan-kho, uoc-tinh của B) ----------
 
 /** Một món AI đoán từ ảnh. scan-food trả tối đa 3 món. */
 export type MonAIDoan = {
@@ -171,6 +171,32 @@ export type MonAIDoan = {
   doTuTin: number
   /** Chỉ có khi món không có trong bảng: số AI ước tính cho 1 phần. */
   uocTinh: DinhDuong | null
+}
+
+/** Một món AI đọc được trên ảnh menu (hàm scan-menu). */
+export type MonMenuAI = {
+  /** Chữ in trên menu. */
+  tenTrenMenu: string
+  /** Giá 1 phần (đồng), chỉ để hiện; null nếu không đọc được. */
+  gia: number | null
+  /** id món trong bảng foods nếu khớp; null nếu là món lạ. */
+  monId: string | null
+  doTuTin: number
+  /** Chỉ có khi món không có trong bảng: số AI ước tính cho 1 phần. */
+  uocTinh: DinhDuong | null
+}
+
+/** Một dòng nguyên liệu AI đọc từ ảnh hóa đơn, đồ mới mua hoặc tủ lạnh (hàm scan-kho). */
+export type DongKhoAI = {
+  /** Chữ trên hóa đơn hoặc mô tả thứ nhìn thấy. */
+  tenGoc: string
+  /** id nguyên liệu trong bảng foods (loai = nguyen_lieu). */
+  monId: string
+  /** Số phần theo khẩu phần của nguyên liệu, cùng đơn vị với LoKho.soLuong. */
+  soLuong: number
+  doTuTin: number
+  /** Độ tự tin dưới 0,6: hiện cảnh báo trong bảng xác nhận. */
+  canhBao: boolean
 }
 
 /** Số AI ước tính cho một phần gõ bằng chữ mà danh sách món không có (hàm uoc-tinh). */

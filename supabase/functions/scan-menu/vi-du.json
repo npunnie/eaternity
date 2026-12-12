@@ -1,0 +1,105 @@
+{
+  "menu_quan_com": {
+    "_ghi_chu": "Menu quán cơm bình dân. 'Cơm bò lúc lắc' không khớp 'Phở bò tái nạm' (khác nền) và không khớp 'Cơm bò xào hành tây' (khác cách nấu), nên dùng số ước tính. 'Canh chua' không ghi giá nên gia = null.",
+    "la_menu": true,
+    "mon": [
+      {
+        "ten_tren_menu": "Cơm thịt kho trứng",
+        "gia": 35000,
+        "dang_mon": "com",
+        "ten_trong_danh_sach": "Cơm thịt kho trứng",
+        "do_tu_tin": 0.92,
+        "uoc_tinh": null
+      },
+      {
+        "ten_tren_menu": "Cơm cá kho",
+        "gia": 35000,
+        "dang_mon": "com",
+        "ten_trong_danh_sach": "Cơm cá kho rau muống",
+        "do_tu_tin": 0.8,
+        "uoc_tinh": null
+      },
+      {
+        "ten_tren_menu": "Cơm gà xối mỡ",
+        "gia": 40000,
+        "dang_mon": "com",
+        "ten_trong_danh_sach": null,
+        "do_tu_tin": 0.6,
+        "uoc_tinh": {
+          "khau_phan": "1 dĩa",
+          "kcal": 720,
+          "protein_g": 32,
+          "carb_g": 75,
+          "fat_g": 32
+        }
+      },
+      {
+        "ten_tren_menu": "Cơm bò lúc lắc",
+        "gia": 45000,
+        "dang_mon": "com",
+        "ten_trong_danh_sach": null,
+        "do_tu_tin": 0.6,
+        "uoc_tinh": {
+          "khau_phan": "1 dĩa",
+          "kcal": 650,
+          "protein_g": 32,
+          "carb_g": 72,
+          "fat_g": 25
+        }
+      },
+      {
+        "ten_tren_menu": "Canh chua",
+        "gia": null,
+        "dang_mon": "nuoc",
+        "ten_trong_danh_sach": null,
+        "do_tu_tin": 0.4,
+        "uoc_tinh": {
+          "khau_phan": "1 chén",
+          "kcal": 90,
+          "protein_g": 7,
+          "carb_g": 8,
+          "fat_g": 3.3
+        }
+      }
+    ]
+  },
+  "menu_tra_sua": {
+    "la_menu": true,
+    "mon": [
+      {
+        "ten_tren_menu": "Trà sữa trân châu",
+        "gia": 25000,
+        "dang_mon": "uong",
+        "ten_trong_danh_sach": "Trà sữa handmade",
+        "do_tu_tin": 0.75,
+        "uoc_tinh": null
+      },
+      {
+        "ten_tren_menu": "Trà vải",
+        "gia": 30000,
+        "dang_mon": "uong",
+        "ten_trong_danh_sach": "Trà vải",
+        "do_tu_tin": 0.9,
+        "uoc_tinh": null
+      },
+      {
+        "ten_tren_menu": "Cà phê sữa đá",
+        "gia": 20000,
+        "dang_mon": "uong",
+        "ten_trong_danh_sach": null,
+        "do_tu_tin": 0.7,
+        "uoc_tinh": {
+          "khau_phan": "1 ly (khoảng 250 ml)",
+          "kcal": 150,
+          "protein_g": 3,
+          "carb_g": 24,
+          "fat_g": 4.5
+        }
+      }
+    ]
+  },
+  "khong_phai_menu": {
+    "la_menu": false,
+    "mon": []
+  }
+}
