@@ -68,6 +68,12 @@ export function Kho() {
           {t.them}
         </button>
       </div>
+      <Link
+        to="/nhap-kho-anh"
+        className="self-start rounded-xl border border-brand bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-brand-soft"
+      >
+        {t.nhapAnh}
+      </Link>
 
       <div role="tablist" aria-label={t.title} className="flex gap-2">
         {(['co', 'mua'] as const).map((k) => (

@@ -12,6 +12,8 @@ import { LenMon } from './pages/LenMon'
 import { NhatKy } from './pages/NhatKy'
 import { TongQuan } from './pages/TongQuan'
 import { TroLy } from './pages/TroLy'
+import { MenuQuan } from './pages/MenuQuan'
+import { NhapKhoAnh } from './pages/NhapKhoAnh'
 import { WhatIf } from './pages/WhatIf'
 
 // Mỗi màn hình một đường dẫn. vercel.json chuyển mọi đường dẫn về index.html
@@ -27,6 +29,8 @@ const router = createBrowserRouter([
       { path: '/kho', element: <Kho /> },
       { path: '/len-mon', element: <LenMon /> },
       { path: '/tro-ly', element: <TroLy /> },
+      { path: '/menu-quan', element: <MenuQuan /> },
+      { path: '/nhap-kho-anh', element: <NhapKhoAnh /> },
       { path: '/what-if', element: <WhatIf /> },
       { path: '/ho-so', element: <HoSo /> },
       { path: '*', element: <KhongTimThay /> },

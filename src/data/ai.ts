@@ -2,7 +2,11 @@
 // Bản giả (aiGia.ts) dùng khi chưa cấu hình Supabase; bản thật (aiSupabase.ts) gọi Edge Functions.
 
 import type { BoLocAI } from '../lib/goiYLoc'
-import type { Bua, KetQuaAI, MonAIDoan, MonUocTinhAI } from '../types'
+import type { KetQuaKhoAI } from '../lib/scanKho'
+import type { Bua, KetQuaAI, MonAIDoan, MonMenuAI, MonUocTinhAI } from '../types'
+
+/** Chế độ của hàm scan-kho; trùng giá trị kho_lo.nguon_nhap. */
+export type CheDoQuetKho = 'hoa_don' | 'anh_do_moi' | 'kiem_ke'
 
 export type KetQuaWhatIfAI = {
   monCu: string
@@ -26,4 +30,8 @@ export type AI = {
   uocTinhWhatIf(cau: string): Promise<KetQuaAI<KetQuaWhatIfAI>>
   /** Chuyển câu yêu cầu của người dùng thành bộ lọc cho màn Gợi ý món (hàm goi-y-loc). */
   goiYLoc(cau: string, bua: Bua): Promise<KetQuaAI<BoLocAI>>
+  /** Đọc ảnh menu quán (hàm scan-menu): món theo thứ tự trên menu, kèm giá nếu đọc được. */
+  docMenu(anh: Blob): Promise<KetQuaAI<MonMenuAI[]>>
+  /** Đọc ảnh hóa đơn, đồ mới mua hoặc tủ lạnh (hàm scan-kho): nguyên liệu và số phần, chưa ghi vào Kho. */
+  quetKho(anh: Blob, cheDo: CheDoQuetKho): Promise<KetQuaAI<KetQuaKhoAI>>
 }

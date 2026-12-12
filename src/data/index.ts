@@ -10,7 +10,7 @@ import type { Kho } from './kho'
 import { taoKhoSupabase } from './khoSupabase'
 import { taoKhoTam } from './khoTam'
 
-export type { AI } from './ai'
+export type { AI, CheDoQuetKho } from './ai'
 export type { Kho } from './kho'
 export { homNay } from './ngay'
 
