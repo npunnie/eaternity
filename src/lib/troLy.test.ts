@@ -5,6 +5,8 @@ import { tapCoSan } from './kho'
 import { HOM, lo } from './khoTest.fixture'
 import {
   buaConLai,
+  buaTrongCau,
+  monKhopCau,
   docBoLoc,
   duongDanBoLoc,
   kiemTraTraLoi,
@@ -120,5 +122,28 @@ describe('troLyGia', () => {
     const r = troLyGia(b, (bua) => ungVienChoBua(dauVao, bua))
     expect(r.thucDon.map((m) => m.bua)).toEqual(['sang', 'trua', 'toi'])
     expect(new Set(r.thucDon.map((m) => m.ungVien.id)).size).toBe(3)
+  })
+})
+
+describe('theo câu người dùng gõ', () => {
+  it('bữa nhắc tới trong câu; "tôi" không phải bữa tối, "đổi sang" không phải bữa sáng', () => {
+    expect(buaTrongCau('trưa muốn ăn bún')).toEqual(['trua'])
+    expect(buaTrongCau('Sáng mai ăn gì, tối nấu ở nhà')).toEqual(['sang', 'toi'])
+    expect(buaTrongCau('tôi muốn đổi sang món chay')).toEqual([])
+    expect(buaTrongCau('ăn vặt gì đây')).toEqual(['phu'])
+  })
+  it('món khớp loại món, có dấu hay không dấu', () => {
+    expect(monKhopCau('muốn ăn bún', monMau).map((m) => m.ten)).toContain('Bún bò Huế')
+    expect(monKhopCau('muon an bun', monMau).every((m) => m.ten.startsWith('Bún'))).toBe(true)
+    expect(monKhopCau('hôm nay buồn quá', monMau)).toEqual([])
+  })
+  it('14h hỏi bữa trưa ăn bún: vẫn lên bữa trưa, món bún nằm đầu ứng viên', () => {
+    const b = taoBoiCanh({ ...dauVao, gio: 15, cau: 'trưa muốn ăn bún' })
+    expect(b.buaConLai).not.toContain('trua')
+    expect(b.buaDuocHoi).toEqual(['trua'])
+    expect(b.ungVien[0].ten.startsWith('Bún')).toBe(true)
+  })
+  it('không nhắc bữa nào: giữ như cũ (các bữa còn lại)', () => {
+    expect(taoBoiCanh({ ...dauVao, cau: 'lên thực đơn hôm nay' }).buaDuocHoi).toEqual([])
   })
 })

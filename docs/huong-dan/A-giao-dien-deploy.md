@@ -25,6 +25,8 @@ Viết lại ngày 9/12. Từ 9/12 phần của C gộp vào đây: A làm cùng
 
 ## Việc 1 (chiều 12/12): Trợ lý chat chạy AI thật
 
+**Xong 12/12:** Trợ lý đã chạy AI thật trên link web. Prompt bản v2 (giữ đúng bữa và loại món người dùng hỏi): sau khi merge, B deploy lại `tro-ly` (dev rồi prod).
+
 1. Nhờ B hoặc người trong nhóm duyệt PR #37 (main đang khóa, cần 1 người duyệt), rồi merge.
 2. Deploy hàm lên dev, sau đó lên prod. Thay `<ref>` bằng mã project:
    - `npx supabase login`

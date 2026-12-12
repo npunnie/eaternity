@@ -78,7 +78,13 @@ export function TroLy() {
 
   const gui = async (noiDung: string) => {
     const q = noiDung.trim()
-    if (!q || !boiCanh || !dauVao || dangGui) return
+    if (!q || !dauVao || dangGui) return
+    // Bối cảnh theo câu vừa gõ: bữa được hỏi và món khớp loại món ("bún") có trong ứng viên.
+    const moiTinh = taoBoiCanh({ ...dauVao, cau: q })
+    // Giữ món của thực đơn lượt trước trong ứng viên, để AI đổi một bữa mà vẫn giữ được các bữa khác.
+    const daChon = dong.flatMap((d) => (d.vai === 'tro_ly' ? d.traLoi.thucDon.map((m) => m.ungVien) : []))
+    const ids = new Set(moiTinh.ungVien.map((u) => u.id))
+    const boiCanhCau = { ...moiTinh, ungVien: [...moiTinh.ungVien, ...daChon.filter((u) => !ids.has(u.id) && ids.add(u.id))] }
     const moi: Dong[] = [...dong, { vai: 'nguoi', noiDung: q }]
     setDong(moi)
     setCau('')
@@ -88,8 +94,8 @@ export function TroLy() {
       d.vai === 'nguoi' ? d : { vai: 'tro_ly', noiDung: tomTatTraLoi(d.traLoi) },
     )
     const kq = troLyLaGia
-      ? { ok: true as const, duLieu: troLyGia(boiCanh, (b) => ungVienChoBua(dauVao, b)) }
-      : await goiTroLy(lichSu, boiCanh)
+      ? { ok: true as const, duLieu: troLyGia(boiCanhCau, (b) => ungVienChoBua(dauVao, b)) }
+      : await goiTroLy(lichSu, boiCanhCau)
     setDangGui(false)
     if (kq.ok) setDong([...moi, { vai: 'tro_ly', traLoi: kq.duLieu, daLam: {} }])
     else setLoi(kq.thongBao)
