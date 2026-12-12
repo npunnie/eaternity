@@ -1,23 +1,45 @@
 {
   "trong_danh_sach": {
+    "mo_ta": { "nen": "cơm", "co_nuoc_dung": false, "dam_chinh": "heo", "cach_nau": "nướng" },
     "la_do_an": true,
     "mon": [
-      { "ten_mon": "Cơm tấm sườn", "trong_danh_sach": true, "do_tu_tin": 0.86, "uoc_tinh": null },
-      { "ten_mon": "Cơm tấm sườn bì chả", "trong_danh_sach": true, "do_tu_tin": 0.4, "uoc_tinh": null },
-      { "ten_mon": "Cơm gà", "trong_danh_sach": true, "do_tu_tin": 0.12, "uoc_tinh": null }
+      { "ten_mon": "Cơm tấm sườn", "dang_mon": "com", "trong_danh_sach": true, "do_tu_tin": 0.86, "uoc_tinh": null },
+      { "ten_mon": "Cơm tấm sườn bì chả", "dang_mon": "com", "trong_danh_sach": true, "do_tu_tin": 0.4, "uoc_tinh": null },
+      { "ten_mon": "Cơm gà", "dang_mon": "com", "trong_danh_sach": true, "do_tu_tin": 0.12, "uoc_tinh": null }
     ]
   },
   "ngoai_danh_sach": {
+    "mo_ta": { "nen": "khác", "co_nuoc_dung": false, "dam_chinh": "tôm", "cach_nau": "chiên" },
     "la_do_an": true,
     "mon": [
       {
         "ten_mon": "Bánh xèo",
+        "dang_mon": "nhe",
         "trong_danh_sach": false,
         "do_tu_tin": 0.78,
         "uoc_tinh": { "khau_phan": "1 cái lớn", "kcal": 400, "protein_g": 12, "carb_g": 40, "fat_g": 21.5 }
       },
-      { "ten_mon": "Bánh mì thịt", "trong_danh_sach": true, "do_tu_tin": 0.1, "uoc_tinh": null }
+      { "ten_mon": "Bánh mì thịt", "dang_mon": "banh", "trong_danh_sach": true, "do_tu_tin": 0.1, "uoc_tinh": null }
     ]
   },
-  "khong_phai_do_an": { "la_do_an": false, "mon": [] }
+  "cung_dam_khac_nen": {
+    "_ghi_chu": "Ảnh dĩa cơm trắng với thịt bò xào. Có 'Cơm bò xào hành tây' và 'Phở bò tái nạm' trong danh sách, không có 'Cơm thịt bò'. Không được trả 'Phở bò tái nạm'.",
+    "mo_ta": { "nen": "cơm", "co_nuoc_dung": false, "dam_chinh": "bò", "cach_nau": "xào" },
+    "la_do_an": true,
+    "mon": [
+      {
+        "ten_mon": "Cơm thịt bò",
+        "dang_mon": "com",
+        "trong_danh_sach": false,
+        "do_tu_tin": 0.72,
+        "uoc_tinh": { "khau_phan": "1 dĩa", "kcal": 600, "protein_g": 30, "carb_g": 70, "fat_g": 21.8 }
+      },
+      { "ten_mon": "Cơm bò xào hành tây", "dang_mon": "com", "trong_danh_sach": true, "do_tu_tin": 0.55, "uoc_tinh": null }
+    ]
+  },
+  "khong_phai_do_an": {
+    "mo_ta": { "nen": "không có", "co_nuoc_dung": false, "dam_chinh": "không có", "cach_nau": "không rõ" },
+    "la_do_an": false,
+    "mon": []
+  }
 }

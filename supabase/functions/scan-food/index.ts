@@ -7,7 +7,8 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { goiLLM } from '../_shared/llm.ts'
-import { SYSTEM_PROMPT } from './prompt.ts'
+import { apNen } from './kiemNen.ts'
+import { PHIEN_BAN_PROMPT, SYSTEM_PROMPT } from './prompt.ts'
 
 const BODY_TOI_DA = 2_500_000
 const GIOI_HAN_MOI_GIO = 20
@@ -135,7 +136,10 @@ Deno.serve(async (req) => {
     .limit(1)
     .maybeSingle()
 
-  if (cached && laKetQuaScanHopLe(cached.ai_doan)) {
+  // Chỉ dùng cache của cùng phiên bản prompt: kết quả v1 (ví dụ cơm bò đoán thành phở bò) không được trả lại.
+  const cungPhienBan =
+    cached?.ai_doan && typeof cached.ai_doan === 'object' && (cached.ai_doan as Record<string, unknown>).phien_ban_prompt === PHIEN_BAN_PROMPT
+  if (cached && cungPhienBan && laKetQuaScanHopLe(cached.ai_doan)) {
     return json({ ok: true, du_lieu: cached.ai_doan, tu_cache: true }, 200, origin)
   }
 
@@ -159,10 +163,11 @@ Deno.serve(async (req) => {
     )
   }
 
-  // Lấy danh sách ten_mon của các món loai = 'mon_an' để gửi kèm cho Gemini.
+  // Lấy ten_mon và dang_mon của các món loai = 'mon_an' để gửi kèm cho Gemini.
+  // Nhãn dạng món giúp model phân biệt món cơm với món nước (prompt v2).
   const { data: foodsData, error: foodsErr } = await supabase
     .from('foods')
-    .select('ten_mon')
+    .select('ten_mon, dang_mon')
     .eq('loai', 'mon_an')
     .order('ten_mon', { ascending: true })
 
@@ -171,7 +176,9 @@ Deno.serve(async (req) => {
     return json({ ok: false, thong_bao: 'Không đọc được danh sách món, thử lại sau.' }, 500, origin)
   }
 
-  const danhSachMon = (foodsData ?? []).map((f: { ten_mon: string }) => f.ten_mon).filter(Boolean)
+  const danhSachMon = (foodsData ?? [])
+    .filter((f: { ten_mon: string | null }) => Boolean(f.ten_mon))
+    .map((f: { ten_mon: string; dang_mon: string | null }) => (f.dang_mon ? `[${f.dang_mon}] ${f.ten_mon}` : f.ten_mon))
   const userText = `DANH_SACH_MON:\n${danhSachMon.join('\n')}`
 
   const kqLLM = await goiLLM({
@@ -201,14 +208,19 @@ Deno.serve(async (req) => {
     return json({ ok: false, thong_bao: 'AI trả kết quả sai định dạng, hãy chọn món từ danh sách.' }, 502, origin)
   }
 
+  // Hạ độ tự tin món có nền khác ảnh (ví dụ ảnh tả "cơm" mà tên là "Phở bò"), xem kiemNen.ts.
+  const { kq: daKiem, soMonBiHa } = apNen(parsed as Parameters<typeof apNen>[0])
+  const ketQua = { ...daKiem, phien_ban_prompt: PHIEN_BAN_PROMPT }
+  if (soMonBiHa > 0) console.warn('scan-food: ha do tu tin', soMonBiHa, 'mon lech nen', kqLLM.model)
+
   const { error: insertErr } = await supabase.from('scans').insert({
     user_id: userId,
     image_hash: imageHash,
-    ai_doan: parsed,
+    ai_doan: ketQua,
   })
   if (insertErr) {
     console.error('scans insert error', insertErr.message)
   }
 
-  return json({ ok: true, du_lieu: parsed }, 200, origin)
+  return json({ ok: true, du_lieu: ketQua }, 200, origin)
 })
