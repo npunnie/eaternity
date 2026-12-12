@@ -63,6 +63,8 @@ Làm từng phần khi B xong hàm tương ứng.
 
 ## Việc 5 (phần C, 12–13/12): Prompt scan-menu và scan-kho
 
+**Xong 12/12:** prompt bản v1, ví dụ và hàm kiểm JSON đã có (`supabase/functions/scan-menu/`, `scan-kho/`, `src/lib/scanMenu.ts`, `scanKho.ts`). Còn lại: đo bằng ảnh thật (Việc 6). Yêu cầu ban đầu giữ dưới đây để đối chiếu.
+
 Mỗi prompt lưu vào `supabase/functions/<tên hàm>/prompt.md` kèm `vi-du.json`, cùng dạng với `scan-food`. Nguyên tắc: AI chỉ nhận diện hoặc chọn tên có sẵn, không tự đưa số dinh dưỡng hay hạn dùng.
 
 - **scan-menu:**

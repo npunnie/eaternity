@@ -5,7 +5,7 @@ import type { MonAIDoan } from '../types'
 
 const so = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : null)
 
-function docUocTinh(x: unknown): MonAIDoan['uocTinh'] {
+export function docUocTinh(x: unknown): MonAIDoan['uocTinh'] {
   if (!x || typeof x !== 'object') return null
   const r = x as Record<string, unknown>
   const [kcal, proteinG, carbG, fatG] = [so(r.kcal), so(r.protein_g), so(r.carb_g), so(r.fat_g)]

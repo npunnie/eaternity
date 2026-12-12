@@ -1,0 +1,35 @@
+{
+  "hoa_don": {
+    "_ghi_chu": "CHE_DO = hoa_don. Hóa đơn siêu thị: bỏ túi nilon và dòng giảm giá; 'Nước ngọt' không có trong danh sách nên ten_trong_danh_sach = null; hai dòng cà chua gộp lại.",
+    "co_thuc_pham": true,
+    "dong": [
+      { "ten_goc": "CA CHUA BI 500G (x2)", "ten_trong_danh_sach": "Cà chua", "so_phan": 10, "do_tu_tin": 0.85 },
+      { "ten_goc": "TRUNG GA HOP 10", "ten_trong_danh_sach": "Trứng gà", "so_phan": 10, "do_tu_tin": 0.95 },
+      { "ten_goc": "THIT NAC VAI 300G", "ten_trong_danh_sach": "Thịt heo", "so_phan": 3, "do_tu_tin": 0.8 },
+      { "ten_goc": "MI GOI HAO HAO x5", "ten_trong_danh_sach": "Mì gói", "so_phan": 5, "do_tu_tin": 0.95 },
+      { "ten_goc": "NUOC NGOT 330ML", "ten_trong_danh_sach": null, "so_phan": 1, "do_tu_tin": 0.9 }
+    ]
+  },
+  "anh_do_moi": {
+    "_ghi_chu": "CHE_DO = anh_do_moi. Khay thịt không thấy nhãn cân nặng nên do_tu_tin ≤ 0,5.",
+    "co_thuc_pham": true,
+    "dong": [
+      { "ten_goc": "khay ức gà", "ten_trong_danh_sach": "Ức gà", "so_phan": 4, "do_tu_tin": 0.45 },
+      { "ten_goc": "bó cải ngọt", "ten_trong_danh_sach": "Cải ngọt", "so_phan": 2, "do_tu_tin": 0.7 },
+      { "ten_goc": "3 củ cà rốt", "ten_trong_danh_sach": "Cà rốt", "so_phan": 4.5, "do_tu_tin": 0.6 }
+    ]
+  },
+  "kiem_ke": {
+    "_ghi_chu": "CHE_DO = kiem_ke. Hộp kín không thấy bên trong thì bỏ.",
+    "co_thuc_pham": true,
+    "dong": [
+      { "ten_goc": "4 quả trứng ở cánh tủ", "ten_trong_danh_sach": "Trứng gà", "so_phan": 4, "do_tu_tin": 0.9 },
+      { "ten_goc": "1 bìa đậu hũ", "ten_trong_danh_sach": "Đậu hũ trắng", "so_phan": 1, "do_tu_tin": 0.8 },
+      { "ten_goc": "hộp sữa tươi 1 lít", "ten_trong_danh_sach": "Sữa tươi không đường", "so_phan": 5, "do_tu_tin": 0.55 }
+    ]
+  },
+  "khong_co_thuc_pham": {
+    "co_thuc_pham": false,
+    "dong": []
+  }
+}
