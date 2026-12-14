@@ -46,9 +46,10 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Ghim phiên bản: "latest" phải hỏi GitHub API, hay bị "rate limit exceeded".
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0
 
       - name: Chọn project và các hàm cần deploy
         id: chon
