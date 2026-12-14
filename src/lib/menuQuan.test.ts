@@ -24,6 +24,8 @@ describe('xepMenu', () => {
       ['Vừa', 'nen'],
       ['Nhẹ', 'khong'],
     ])
+    expect(kq[1].lyDo).toEqual({ loai: 'it_kcal' })
+    expect(kq[0].lyDo).toBeNull()
     expect(kq[0].diem).toBeCloseTo(0.6)
   })
   it('món lạ dùng số AI ước tính; không có số thì bỏ', () => {
@@ -37,7 +39,9 @@ describe('xepMenu', () => {
   })
   it('món nặng hơn phần còn lại của ngày quá 150 kcal bị trừ điểm', () => {
     const daAn = { kcal: 1700, proteinG: 80, carbG: 200, fatG: 50 }
-    expect(xepMenu([dong('Vừa', 'vua')], bang, { ...v, daAn })[0].nhan).toBe('khong')
+    const kq = xepMenu([dong('Vừa', 'vua')], bang, { ...v, daAn })[0]
+    expect(kq.nhan).toBe('khong')
+    expect(kq.lyDo).toEqual({ loai: 'du_ngay', kcal: 400 })
   })
 })
 
