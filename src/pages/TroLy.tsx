@@ -11,7 +11,9 @@ import { tongDinhDuong } from '../lib/nhatKy'
 import { tinhMucTieu } from '../lib/nutrition'
 import {
   boLocTheoMon,
+  canHoiTruoc,
   cauTraLoi,
+  damBaoHoiTruoc,
   duongDanBoLoc,
   taoBoiCanh,
   tongThucDon,
@@ -90,7 +92,10 @@ export function TroLy() {
     // Giữ món của thực đơn lượt trước trong ứng viên, để AI đổi một bữa mà vẫn giữ được các bữa khác.
     const daChon = dong.flatMap((d) => (d.vai === 'tro_ly' ? d.traLoi.thucDon.map((m) => m.ungVien) : []))
     const ids = new Set(moiTinh.ungVien.map((u) => u.id))
-    const boiCanhCau = { ...moiTinh, ungVien: [...moiTinh.ungVien, ...daChon.filter((u) => !ids.has(u.id) && ids.add(u.id))] }
+    // App quyết định khi nào phải hỏi trắc nghiệm trước, không để AI tự quyết.
+    const daHoi = dong.some((d) => d.vai === 'tro_ly' && d.traLoi.cauHoi.length > 0)
+    const hoiTruoc = canHoiTruoc(cauGoc.current, moiTinh, daHoi, laTraLoi)
+    const boiCanhCau = { ...moiTinh, hoiTruoc, ungVien: [...moiTinh.ungVien, ...daChon.filter((u) => !ids.has(u.id) && ids.add(u.id))] }
     // Gửi câu trả lời: khóa thẻ câu hỏi đã trả lời.
     const truoc = laTraLoi ? dong.map((d) => (d.vai === 'tro_ly' && d.traLoi.cauHoi.length ? { ...d, daTraLoi: true } : d)) : dong
     const moi: Dong[] = [...truoc, { vai: 'nguoi', noiDung: q }]
@@ -104,15 +109,11 @@ export function TroLy() {
     const kq = troLyLaGia
       ? {
           ok: true as const,
-          duLieu: troLyGia(
-            boiCanhCau,
-            (b) => ungVienChoBua(dauVao, b),
-            !laTraLoi && !dong.some((d) => d.vai === 'tro_ly' && d.traLoi.cauHoi.length) && (boiCanhCau.caNgay || /thực đơn/i.test(q)),
-          ),
+          duLieu: troLyGia(boiCanhCau, (b) => ungVienChoBua(dauVao, b)),
         }
       : await goiTroLy(lichSu, boiCanhCau)
     setDangGui(false)
-    if (kq.ok) setDong([...moi, { vai: 'tro_ly', traLoi: kq.duLieu, daLam: {} }])
+    if (kq.ok) setDong([...moi, { vai: 'tro_ly', traLoi: damBaoHoiTruoc(kq.duLieu, boiCanhCau), daLam: {} }])
     else setLoi(kq.thongBao)
   }
 

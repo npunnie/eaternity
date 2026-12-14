@@ -48,6 +48,8 @@ export type BoiCanh = {
   caNgay: boolean
   /** Bữa chính chưa ghi món, kể cả đã qua giờ (để AI hỏi "đã ăn sáng chưa"). */
   buaChuaGhi: Bua[]
+  /** App quyết định lượt này phải hỏi trắc nghiệm trước (AI bắt buộc trả cau_hoi). */
+  hoiTruoc: boolean
   khoCanDung: { ten: string; con_ngay: number }[]
   /** Đồ đang có trong Kho (còn hạn), hạn gần trước, tối đa 20. */
   khoDangCo: string[]
@@ -119,6 +121,21 @@ export function monKhopCau(cau: string, monAn: readonly MonAn[]): MonAn[] {
 export function hoiCaNgay(cau: string): boolean {
   const s = ` ${boDau(cau).replace(/[^a-z0-9]+/g, ' ')} `
   return / (con lai|ca ngay|cac bua|cac meal|gia giam|can doi|can bang|dieu chinh|bu lai|khong lo|ko lo|tong ngay) /.test(s)
+}
+
+/** Câu nhờ lên thực đơn nhiều bữa / cả ngày (so không dấu). */
+export function hoiThucDon(cau: string): boolean {
+  const s = ` ${boDau(cau).replace(/[^a-z0-9]+/g, ' ')} `
+  return / (thuc don|len mon|meal plan|ca ngay|hom nay an gi|an gi hom nay|goi y ca ngay|cac bua) /.test(s)
+}
+
+/**
+ * Lượt này có phải hỏi trắc nghiệm trước không: chưa hỏi lần nào trong cuộc trò chuyện, không phải tin trả lời,
+ * và người dùng nhờ lên nhiều bữa (cân cả ngày, hoặc hỏi thực đơn mà không nhắc bữa nào).
+ */
+export function canHoiTruoc(cau: string, b: Pick<BoiCanh, 'caNgay' | 'buaDuocHoi'>, daHoi: boolean, laTraLoi: boolean): boolean {
+  if (daHoi || laTraLoi || cau.trim().startsWith(DAU_TRA_LOI)) return false
+  return b.caNgay || (b.buaDuocHoi.length === 0 && hoiThucDon(cau))
 }
 
 /** Bữa còn lại hôm nay: bữa chưa ghi món và chưa qua giờ (bữa phụ luôn còn). */
@@ -237,6 +254,7 @@ export function taoBoiCanh(v: DauVaoBoiCanh): BoiCanh {
     buaConLai: conLai,
     buaDuocHoi: duocHoi,
     caNgay,
+    hoiTruoc: false,
     buaChuaGhi: BUA.filter((b) => b !== 'phu' && !daGhi.has(b)),
     khoCanDung,
     khoDangCo,
@@ -264,6 +282,7 @@ export function boiCanhGuiAI(b: BoiCanh) {
     bua_con_lai: b.buaConLai,
     bua_duoc_hoi: b.buaDuocHoi,
     ca_ngay: b.caNgay,
+    hoi_truoc: b.hoiTruoc,
     bua_chua_ghi: b.buaChuaGhi,
     kho_can_dung: b.khoCanDung,
     kho_dang_co: b.khoDangCo,
@@ -384,17 +403,26 @@ export function docBoLoc(q: URLSearchParams): BoLoc | null {
  * Trợ lý giả lập (chưa có hàm tro-ly, hoặc chạy trên máy không có Supabase): mỗi bữa còn lại chọn món
  * điểm cao nhất mà chưa chọn ở bữa khác. Không hiểu câu chữ, chỉ để thử giao diện.
  */
-export function troLyGia(b: BoiCanh, chonChoBua: (bua: Bua) => UngVien[], hoiTruoc = false): TraLoiTroLy {
-  if (hoiTruoc)
-    return {
-      loiNhan: 'Cho mình hỏi nhanh vài câu để lên đúng ý nhé.',
-      cauHoi: cauHoiMau(b),
-      hoiLai: [],
-      loiKhuyen: [],
-      thucDon: [],
-      boLoc: null,
-      tuChoi: null,
-    }
+/** Thẻ câu hỏi do app tự đặt (bản giả lập, hoặc khi AI quên hỏi lúc bắt buộc). */
+export function traLoiHoiTruoc(b: BoiCanh): TraLoiTroLy {
+  return {
+    loiNhan: 'Cho mình hỏi nhanh vài câu để lên đúng ý nhé.',
+    cauHoi: cauHoiMau(b),
+    hoiLai: [],
+    loiKhuyen: [],
+    thucDon: [],
+    boLoc: null,
+    tuChoi: null,
+  }
+}
+
+/** Bắt buộc hỏi trước mà AI không trả cau_hoi (và không từ chối): dùng thẻ câu hỏi của app. */
+export function damBaoHoiTruoc(r: TraLoiTroLy, b: BoiCanh): TraLoiTroLy {
+  return b.hoiTruoc && !r.cauHoi.length && !r.tuChoi ? traLoiHoiTruoc(b) : r
+}
+
+export function troLyGia(b: BoiCanh, chonChoBua: (bua: Bua) => UngVien[]): TraLoiTroLy {
+  if (b.hoiTruoc) return traLoiHoiTruoc(b)
   const daChon = new Set<string>()
   const thucDon: MonTrongThucDon[] = []
   const conLaiChinh = b.buaConLai.filter((x) => x !== 'phu')

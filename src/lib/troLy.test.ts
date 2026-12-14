@@ -6,7 +6,9 @@ import { HOM, lo } from './khoTest.fixture'
 import {
   buaConLai,
   buaTrongCau,
+  canHoiTruoc,
   cauHoiMau,
+  damBaoHoiTruoc,
   cauTraLoi,
   hoiCaNgay,
   monKhopCau,
@@ -119,10 +121,33 @@ describe('câu hỏi trắc nghiệm', () => {
   })
   it('bản giả lập hỏi trước khi được yêu cầu, có hỏi bữa đã qua giờ chưa ghi', () => {
     const b11 = taoBoiCanh({ ...dauVao, gio: 11 })
-    const r = troLyGia(b11, (bua) => ungVienChoBua(dauVao, bua), true)
+    const r = troLyGia({ ...b11, hoiTruoc: true }, (bua) => ungVienChoBua(dauVao, bua))
     expect(r.thucDon).toEqual([])
     expect(r.cauHoi.map((c) => c.hoi)).toContain('Bạn ăn sáng chưa?')
     expect(cauHoiMau(b11).length).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('app quyết định hỏi trước', () => {
+  const b = taoBoiCanh({ ...dauVao, gio: 18 })
+  it('lên thực đơn / cân cả ngày: phải hỏi; đã hỏi, tin trả lời, hỏi một bữa: không', () => {
+    expect(canHoiTruoc('Lên thực đơn hôm nay', b, false, false)).toBe(true)
+    expect(canHoiTruoc('len thuc don giup minh', b, false, false)).toBe(true)
+    const caNgay = taoBoiCanh({ ...dauVao, cau: 'trưa ăn gà rán, gia giảm các bữa còn lại' })
+    expect(canHoiTruoc('trưa ăn gà rán, gia giảm các bữa còn lại', caNgay, false, false)).toBe(true)
+    expect(canHoiTruoc('Lên thực đơn hôm nay', b, true, false)).toBe(false)
+    expect(canHoiTruoc('Trả lời:\n- Tự nấu', b, false, true)).toBe(false)
+    const motBua = taoBoiCanh({ ...dauVao, cau: 'trưa muốn ăn bún' })
+    expect(canHoiTruoc('trưa muốn ăn bún', motBua, false, false)).toBe(false)
+    expect(canHoiTruoc('1 ngày ăn 100g protein được ko', b, false, false)).toBe(false)
+  })
+  it('bắt buộc hỏi mà AI trả thực đơn: app thay bằng thẻ câu hỏi; không bắt buộc thì giữ', () => {
+    const ai = troLyGia(b, (bua) => ungVienChoBua(dauVao, bua))
+    expect(ai.thucDon.length).toBeGreaterThan(0)
+    const r = damBaoHoiTruoc(ai, { ...b, hoiTruoc: true })
+    expect(r.thucDon).toEqual([])
+    expect(r.cauHoi.length).toBeGreaterThanOrEqual(3)
+    expect(damBaoHoiTruoc(ai, b)).toBe(ai)
   })
 })
 
