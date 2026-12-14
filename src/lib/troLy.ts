@@ -404,10 +404,10 @@ export function docBoLoc(q: URLSearchParams): BoLoc | null {
  * điểm cao nhất mà chưa chọn ở bữa khác. Không hiểu câu chữ, chỉ để thử giao diện.
  */
 /** Thẻ câu hỏi do app tự đặt (bản giả lập, hoặc khi AI quên hỏi lúc bắt buộc). */
-export function traLoiHoiTruoc(b: BoiCanh): TraLoiTroLy {
+export function traLoiHoiTruoc(b: BoiCanh, cau = ''): TraLoiTroLy {
   return {
     loiNhan: 'Cho mình hỏi nhanh vài câu để lên đúng ý nhé.',
-    cauHoi: cauHoiMau(b),
+    cauHoi: cauHoiMau(b, cau),
     hoiLai: [],
     loiKhuyen: [],
     thucDon: [],
@@ -464,16 +464,27 @@ export function cauTraLoi(cauHoi: readonly CauHoi[], chon: readonly (readonly st
   return [DAU_TRA_LOI, ...dong].join('\n')
 }
 
-/** Câu hỏi mẫu cho bản giả lập: cách ăn, bữa đã qua giờ chưa ghi, có tập không, đồ không ăn được. */
-export function cauHoiMau(b: BoiCanh): CauHoi[] {
-  const tenBuaHoi: Record<Bua, string> = { sang: 'sáng', trua: 'trưa', toi: 'tối', phu: 'phụ' }
+/**
+ * Câu hỏi trắc nghiệm app tự đặt (hiện ngay, không chờ AI): cách ăn, bữa đã qua giờ mà chưa ghi,
+ * muốn ăn thế nào, có tập không, món không ăn được. Bỏ câu người dùng đã nói trong câu gốc.
+ */
+export function cauHoiMau(b: BoiCanh, cau = ''): CauHoi[] {
+  const k = ` ${boDau(cau).replace(/[^a-z0-9]+/g, ' ')} `
+  const tenBuaHoi: Record<Bua, string> = { sang: 'Bữa sáng', trua: 'Bữa trưa', toi: 'Bữa tối', phu: 'Bữa phụ' }
   const quaGio = b.buaChuaGhi.filter((x) => !b.buaConLai.includes(x) && !b.buaDuocHoi.includes(x))
+  const daNoiCachAn = / (an ngoai|tu nau|nau o nha|nau an|o nha) /.test(k)
+  const daNoiKieu = / (nhieu dam|protein|nhe|it calo|it kcal|no lau|giam can) /.test(k)
   return [
-    { hoi: 'Bạn muốn tự nấu hay ăn ngoài?', luaChon: ['Tự nấu', 'Ăn ngoài', 'Bữa nấu, bữa ăn ngoài'], nhieu: false },
-    ...quaGio.slice(0, 1).map((x) => ({ hoi: `Bạn ăn ${tenBuaHoi[x]} chưa?`, luaChon: ['Rồi', 'Chưa', 'Bỏ bữa này'], nhieu: false })),
+    ...(daNoiCachAn
+      ? []
+      : [{ hoi: 'Bạn muốn tự nấu hay ăn ngoài?', luaChon: ['Tự nấu', 'Ăn ngoài', 'Bữa nấu, bữa ăn ngoài'], nhieu: false }]),
+    ...(quaGio.length
+      ? [{ hoi: 'Hôm nay bạn đã ăn bữa nào mà chưa ghi?', luaChon: [...quaGio.map((x) => tenBuaHoi[x]), 'Chưa ăn bữa nào'], nhieu: true }]
+      : []),
+    ...(daNoiKieu ? [] : [{ hoi: 'Hôm nay muốn ăn thế nào?', luaChon: ['No lâu', 'Nhẹ bụng', 'Nhiều đạm'], nhieu: true }]),
     { hoi: 'Hôm nay bạn có tập không?', luaChon: ['Có', 'Không'], nhieu: false },
     { hoi: 'Có món gì bạn không ăn được?', luaChon: ['Không có', 'Hải sản', 'Bò', 'Hành'], nhieu: true },
-  ]
+  ].slice(0, 5)
 }
 
 /** Ứng viên cho một bữa (dùng cho bản giả lập): món tự nấu đủ đồ trong Kho trước, rồi theo Meal Picker. */

@@ -286,6 +286,8 @@ export const vi = {
       tuGo: 'Tự gõ câu trả lời',
       chonNhieu: '(chọn được nhiều)',
       guiTraLoi: 'Gửi trả lời',
+      aiBan: 'AI đang quá tải, chưa trả lời được.',
+      thuLai: 'Thử lại',
     },
     lenMon: {
       title: 'Lên món',
