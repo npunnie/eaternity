@@ -91,7 +91,12 @@ Gói miễn phí của AI Studio có thể được Google dùng để cải thi
 
 ## Gói 6: đã gộp vào gói 4
 
-## Gói 7: Công thức nấu (hạn 13/12, cần sớm)
+## Gói 7: Công thức nấu (A đã làm xong 14/12, chỉ cần soát)
+
+- **Xong 14/12:** A viết sẵn 37 công thức trong `supabase/seed/recipes.csv`. Không cần điền tab Gói 7 nữa. Thấy lượng hoặc bước nấu sai khi dùng app thì ghi vào tab Lỗi.
+
+Yêu cầu ban đầu giữ dưới đây để đối chiếu.
+
 
 - **Để làm gì:** app gợi ý món tự nấu theo đồ trong Kho và lập danh sách đi chợ; cần công thức cho 37 món tự nấu đang có trong bảng món.
 - **Danh sách món:** trong tab Mẫu của Sheet món, lọc `loai = mon_an`, `khu_vuc = tu_nau`.
