@@ -63,7 +63,9 @@ Làm từng phần khi B xong hàm tương ứng.
 
 ## Việc 4 (13/12): Công thức nấu vào database
 
-**Script đã có (12/12), chờ dữ liệu Gói 7.** Khi người phụ giúp xong:
+**Xong 14/12:** A viết luôn 37 công thức (`supabase/seed/recipes.csv`, đã tạo `recipes.sql`). Còn lại: B dán `recipes.sql` (bước 4). Sửa công thức sau này: sửa CSV rồi chạy lại bước 2.
+
+Các bước gốc:
 1. Sheet → tab Gói 7 → Tệp → Tải xuống → CSV. Lưu thành `supabase/seed/recipes.csv`.
 2. Chạy `npm run recipes-sql`. Có lỗi thì script in theo số dòng trên Sheet: sửa trên Sheet, tải lại, chạy lại.
 3. Hết lỗi thì có `supabase/seed/recipes.sql`. Mở PR gồm cả `recipes.csv` và `recipes.sql`.

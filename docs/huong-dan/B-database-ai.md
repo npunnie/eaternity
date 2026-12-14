@@ -12,7 +12,7 @@ Viết lại ngày 9/12. Lịch chung: [docs/plan.md](../plan.md). B giữ các 
 ## Lịch
 
 - **Đến 10h30 ngày 12/12:** ôn thi; rảnh thì làm Việc 6 trước.
-- **Chiều 12/12 – 13/12:** Việc 6 (làm đầu tiên), rồi Việc 7, Việc 8. Dán `recipes.sql` khi A gửi.
+- **Chiều 12/12 – 13/12:** Việc 6 (làm đầu tiên), rồi Việc 7, Việc 8. Dán `recipes.sql` khi A gửi (A gửi 14/12: `supabase/seed/recipes.sql`, dev rồi prod, sau `foods.sql`).
 - **14–16/12:** Việc 9 (`scan-menu`, rồi `scan-kho`). Tăng giới hạn đăng nhập trước 15/12.
 - **17–18/12:** Việc 10.
 
