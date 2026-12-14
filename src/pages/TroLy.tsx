@@ -13,7 +13,7 @@ import {
   boLocTheoMon,
   canHoiTruoc,
   cauTraLoi,
-  damBaoHoiTruoc,
+  traLoiHoiTruoc,
   duongDanBoLoc,
   taoBoiCanh,
   tongThucDon,
@@ -50,6 +50,9 @@ export function TroLy() {
   const [gio] = useState(() => new Date().getHours())
   // Câu gốc của người dùng (không phải tin trả lời trắc nghiệm): giữ bữa được hỏi, "cân cả ngày" khi gửi câu trả lời.
   const cauGoc = useRef('')
+  // Gửi lỗi: giữ câu vừa gửi để bấm "Thử lại".
+  const [guiLai, setGuiLai] = useState('')
+  const [laTraLoiLai, setLaTraLoiLai] = useState(false)
 
   useEffect(() => {
     let huy = false
@@ -103,18 +106,27 @@ export function TroLy() {
     setCau('')
     setDangGui(true)
     setLoi('')
+    setGuiLai('')
     const lichSu: TinNhan[] = moi.map((d) =>
       d.vai === 'nguoi' ? d : { vai: 'tro_ly', noiDung: tomTatTraLoi(d.traLoi) },
     )
-    const kq = troLyLaGia
+    // Hỏi trước: app tự đặt câu hỏi, hiện ngay, không gọi AI (nhanh, lần nào cũng hỏi).
+    const kq = hoiTruoc
+      ? { ok: true as const, duLieu: traLoiHoiTruoc(boiCanhCau, cauGoc.current) }
+      : troLyLaGia
       ? {
           ok: true as const,
           duLieu: troLyGia(boiCanhCau, (b) => ungVienChoBua(dauVao, b)),
         }
       : await goiTroLy(lichSu, boiCanhCau)
     setDangGui(false)
-    if (kq.ok) setDong([...moi, { vai: 'tro_ly', traLoi: damBaoHoiTruoc(kq.duLieu, boiCanhCau), daLam: {} }])
-    else setLoi(kq.thongBao)
+    if (kq.ok) setDong([...moi, { vai: 'tro_ly', traLoi: kq.duLieu, daLam: {} }])
+    else {
+      setLoi(kq.thongBao.startsWith('AI đang bận') ? t.aiBan : kq.thongBao)
+      setGuiLai(q)
+      setLaTraLoiLai(laTraLoi)
+      setDong(truoc)
+    }
   }
 
   const guiForm = (e: FormEvent) => {
@@ -213,9 +225,18 @@ export function TroLy() {
           <p className="self-start rounded-2xl bg-[#EEF5FA] px-3 py-2 text-sm text-[#235673]">{t.dangNghi}</p>
         )}
         {loi && dl && (
-          <p role="alert" className="text-sm text-red-700">
-            {loi}
-          </p>
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-red-700">
+            <span>{loi}</span>
+            {guiLai && !dangGui && (
+              <button
+                type="button"
+                onClick={() => void gui(guiLai, laTraLoiLai)}
+                className="rounded-lg border border-line px-3 py-1 text-xs font-semibold text-ink hover:border-brand"
+              >
+                {t.thuLai}
+              </button>
+            )}
+          </div>
         )}
         <div ref={cuoi} />
 

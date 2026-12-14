@@ -123,8 +123,17 @@ describe('câu hỏi trắc nghiệm', () => {
     const b11 = taoBoiCanh({ ...dauVao, gio: 11 })
     const r = troLyGia({ ...b11, hoiTruoc: true }, (bua) => ungVienChoBua(dauVao, bua))
     expect(r.thucDon).toEqual([])
-    expect(r.cauHoi.map((c) => c.hoi)).toContain('Bạn ăn sáng chưa?')
+    const daAn = r.cauHoi.find((c) => c.hoi.startsWith('Hôm nay bạn đã ăn bữa nào'))
+    expect(daAn?.luaChon).toEqual(['Bữa sáng', 'Chưa ăn bữa nào'])
     expect(cauHoiMau(b11).length).toBeGreaterThanOrEqual(3)
+  })
+  it('không hỏi lại điều người dùng đã nói trong câu', () => {
+    const b = taoBoiCanh(dauVao)
+    const hoi = (cau: string) => cauHoiMau(b, cau).map((c) => c.hoi)
+    expect(hoi('lên thực đơn, trưa ăn ngoài')).not.toContain('Bạn muốn tự nấu hay ăn ngoài?')
+    expect(hoi('lên thực đơn nhiều đạm')).not.toContain('Hôm nay muốn ăn thế nào?')
+    expect(hoi('lên thực đơn hôm nay')).toContain('Bạn muốn tự nấu hay ăn ngoài?')
+    expect(cauHoiMau(b).length).toBeLessThanOrEqual(5)
   })
 })
 
