@@ -99,7 +99,7 @@ Mỗi prompt lưu vào `supabase/functions/<tên hàm>/prompt.md` kèm `vi-du.js
 
 ## Việc 6 (phần C, 12–16/12): Đo AI, sửa prompt, số liệu cho pitch
 
-- **Sửa 14/12 (uoc-tinh v2):** đo 20 món lạ với v1 thì trung vị lệch 13%, món nhỏ tính theo cái bị thấp, món tô, dĩa bị cao. v2 bắt AI ước gam 1 cái trước và lấy suất 1 người ở quán bình dân. Merge xong thì Action tự deploy; đo lại 20 món lạ (gói 5) để có số cho pitch.
+- **Sửa 14/12 (uoc-tinh v2):** đo 20 món lạ với v1 thì trung vị lệch 13%, món nhỏ tính theo cái bị thấp, món tô, dĩa bị cao. v2 bắt AI ước gam 1 cái trước và lấy suất 1 người ở quán bình dân. Merge xong thì Action tự deploy; đo lại 20 món lạ trong `uoc-tinh/bo-thu.json` (gói 4, phần Món lạ) để có số cho pitch.
 - Người phụ giúp thử prompt (gói 4, 5, 8; gói 6 đã gộp vào gói 4) và ghi vào Sheet kết quả.
 - Mỗi tối, đọc bảng tổng hợp (gói 12). Sai lặp lại thì sửa `prompt.md`: tăng số phiên bản ở dòng đầu, mở PR.
 - Chạy lại đúng bộ thử cũ để so sánh công bằng.
