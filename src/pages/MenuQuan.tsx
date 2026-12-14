@@ -6,7 +6,7 @@ import { ai, homNay, kho } from '../data'
 import { anMon } from '../data/hanhDong'
 import { vi } from '../i18n/vi'
 import { buaTheoGio } from '../lib/goiYMon'
-import { xepMenu, type MonMenuXep, type NhanMenu } from '../lib/menuQuan'
+import { xepMenu, type LyDoMenu, type MonMenuXep, type NhanMenu } from '../lib/menuQuan'
 import { thuTuBua, tongDinhDuong } from '../lib/nhatKy'
 import { tinhMucTieu } from '../lib/nutrition'
 import type { Bua, DinhDuong, HoSo, MonAn, MonMenuAI } from '../types'
@@ -17,7 +17,13 @@ const mucTieuTam: DinhDuong = { kcal: 2000, proteinG: 60, carbG: 260, fatG: 65 }
 const mauNhan: Record<NhanMenu, string> = {
   nen: 'bg-brand-soft text-brand',
   duoc: 'bg-[#FFF1CC] text-[#7A5A00]',
-  khong: 'bg-[#FBE5DF] text-[#9A3B25]',
+  khong: 'bg-[#EFECE6] text-[#5C564C]',
+}
+/** Nhãn món: Nên chọn / Được; chưa hợp thì nói lý do (dư kcal, ít đạm…), không chê món. */
+function chuNhan(m: { nhan: NhanMenu; lyDo: LyDoMenu | null }): string {
+  if (m.nhan !== 'khong' || !m.lyDo) return t.nhan[m.nhan]
+  const l = m.lyDo
+  return l.loai === 'du_ngay' || l.loai === 'nhieu_bua' ? t.lyDo[l.loai](l.kcal) : t.lyDo[l.loai]
 }
 
 type DuLieu = { mon: MonAn[]; hoSo: HoSo | null; daAn: DinhDuong }
@@ -152,7 +158,7 @@ export function MenuQuan() {
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${mauNhan[m.nhan]}`}>
-                    {t.nhan[m.nhan]}
+                    {chuNhan(m)}
                   </span>
                   <span className="font-semibold">{m.tenTrenMenu}</span>
                   {!m.mon && <span className="text-xs font-medium text-brand">{vi.pages.nhatKy.monUocTinh}</span>}

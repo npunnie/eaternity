@@ -91,7 +91,7 @@ Mỗi prompt lưu vào `supabase/functions/<tên hàm>/prompt.md` kèm `vi-du.js
 - **scan-menu:**
   - AI đọc chữ trên ảnh menu, trả danh sách món. Mỗi món có `ten_mon`, `gia` (nếu đọc được, chỉ để hiện), `ten_trong_danh_sach` (tên khớp bảng món, không khớp thì null).
   - Món không khớp kèm `uoc_tinh` như `scan-food`.
-  - App xếp Nên chọn / Được / Không hợp bằng Meal Picker.
+  - App xếp Nên chọn / Được / chưa hợp bằng Meal Picker. Món chưa hợp hiện lý do thay vì chê món (sửa 14/12): "Dư 170 kcal hôm nay", "Hơn bữa này 120 kcal", "Hơi ít, dễ đói", "Ít đạm"; không rõ lý do thì "Chưa hợp bữa này". Nhãn màu xám, không đỏ.
 - **scan-kho**, 3 chế độ:
   - **Hóa đơn:** từng dòng hàng quy về tên nguyên liệu + số lượng + đơn vị (ví dụ 1 kg cà chua ≈ 8 quả); bỏ đồ không phải thực phẩm.
   - **Ảnh đồ mới mua:** đếm và ước lượng; thịt, cá luôn kèm độ tự tin thấp.
@@ -119,7 +119,7 @@ Mỗi prompt lưu vào `supabase/functions/<tên hàm>/prompt.md` kèm `vi-du.js
 **Sửa 14/12 (sửa tay khi nhập Kho bằng ảnh):** bảng Kiểm lại cho đổi nguyên liệu bằng danh sách chọn (AI nhầm thì sửa, hạn dùng tính lại), nút **+ Thêm món** để tự thêm thứ AI sót, đồ AI thấy mà không có trong danh sách hiện thành nút "+ tên" để thêm rồi chọn nguyên liệu. Chế độ Tủ lạnh ghi "thử nghiệm". **18h ngày 16/12:** đo bằng ảnh tủ lạnh thật (gói 3); đúng dưới khoảng một nửa số món thì ẩn chế độ Tủ lạnh, giữ Hóa đơn và Đồ mới mua.
 
 - **Menu quán:**
-  - nút trong Gợi ý món: chụp menu, ra danh sách món kèm nhãn Nên chọn / Được / Không hợp;
+  - nút trong Gợi ý món: chụp menu, ra danh sách món kèm nhãn Nên chọn / Được / lý do chưa hợp (dư kcal, ít đạm…);
   - bấm một món thì ghi vào Nhật ký hoặc lên món.
 - **Nhập Kho bằng ảnh:**
   - nút trong Kho, chọn 1 trong 3 chế độ;
