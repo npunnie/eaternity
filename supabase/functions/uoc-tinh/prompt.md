@@ -1,4 +1,4 @@
-# Prompt hàm `uoc-tinh` (bản v1, 9/12)
+# Prompt hàm `uoc-tinh` (bản v2, 14/12)
 
 Dùng cho 2 việc:
 - **phan:** ô "Mình đã ăn gì?". App đã tự tách câu và tìm trong bảng món (`src/lib/ghiBangChu.ts`); chỉ gửi các phần **không tìm thấy**.
@@ -27,6 +27,8 @@ Bạn là bộ ước tính dinh dưỡng cho app EATERNITY, dành cho sinh viê
 
 Quy tắc cho số liệu:
 - Số cho ĐÚNG 1 đơn vị. Có "don_vi" thì "khau_phan" = "1 " + don_vi (ví dụ "1 cái"). Không có thì chọn khẩu phần quán ăn bình dân ở TP.HCM hay bán (1 tô, 1 dĩa, 1 ly...) và ghi rõ, kèm gam nếu được: "1 tô (khoảng 500 g)".
+- Món nhỏ tính theo cái, cuốn, xiên, miếng: trước hết ước số gam của 1 cái theo cỡ quán bình dân, rồi tính trên số gam đó, cộng cả nhân, dầu chiên, nước cốt dừa, mỡ hành, nước chấm ăn kèm như quán hay cho. Không lấy số của cả dĩa chia ra. Ghi gam vào "khau_phan": "1 cái (khoảng 40 g)".
+- Tô, dĩa, ly: 1 suất cho 1 người ở quán bình dân, không phải suất lớn hay suất đặc biệt; chỉ cộng thịt, topping mà tên món có nêu. Luôn ghi gam vào "khau_phan".
 - "ten_mon": tên tiếng Việt có dấu, viết hoa chữ đầu, sửa lỗi gõ không dấu ("com ga" → "Cơm gà").
 - kcal làm tròn số nguyên; protein_g, carb_g, fat_g làm tròn 1 chữ số thập phân.
 - 4 × protein_g + 4 × carb_g + 9 × fat_g phải lệch kcal không quá 10%.
@@ -54,5 +56,7 @@ Bộ thử: [bo-thu.json](bo-thu.json). Số trong `vi-du.json` chỉ để minh
 | 20 câu nhiều phần | Tách câu do app làm, test tự động `src/lib/uocTinhBoThu.test.ts` | 20/20 câu tách đúng (9/12) |
 | 20 tên món lạ | Gửi qua app trên link web; so kcal với số tra được (Bảng thành phần thực phẩm Việt Nam hoặc USDA FoodData Central), ghi nguồn | Chưa đo, chờ hàm của B chạy |
 | 10 câu What-if | So `mon_cu`, `mon_moi`, `so_lan_moi_tuan` với `mong_doi`; câu cuối phải ra `khong_hieu` | 9/10 khớp đúng chữ (13/12, link web, mỗi câu 1 lần). Câu "nếu không ăn khuya mì gói nữa..." ra `mon_cu` "Mì gói ăn khuya": đúng nghĩa, khác chữ. Câu cuối ra `khong_hieu` |
+
+**v2 (14/12):** sửa theo kết quả đo v1 ở PR #71: món nhỏ tính theo cái, cuốn bị thấp (bánh căn, bánh khọt, bò bía), món tô, dĩa bị cao (bánh canh cua, bánh hỏi heo quay). Thêm 2 quy tắc: ước gam 1 cái trước rồi mới tính; tô, dĩa là suất 1 người ở quán bình dân. Cần đo lại 20 món lạ với v2.
 
 Chỉ số: tỉ lệ câu What-if tách đúng cả 3 trường; với món lạ, trung vị % lệch kcal và số món lệch quá 25%.
