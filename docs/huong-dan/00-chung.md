@@ -114,6 +114,7 @@ Các bước:
 - Merge vào main: tự deploy lên **prod**. Sửa `_shared/` thì deploy lại mọi hàm.
 - Chạy tay: GitHub → **Actions → Deploy Edge Functions → Run workflow**, chọn dev hoặc prod, gõ tên hàm hoặc `all`.
 - Xem kết quả ở tab **Actions**; lỗi thì dấu ✗ đỏ, bấm vào để xem log.
+- Lỗi "rate limit exceeded" hoặc lỗi mạng: mở lần chạy bị ✗ → **Re-run jobs → Re-run failed jobs**. Không cần sửa code.
 - Secret (chủ repo thêm 1 lần, **Settings → Secrets and variables → Actions**): `SUPABASE_ACCESS_TOKEN` (Supabase → Account → Access Tokens), `SUPABASE_REF_DEV`, `SUPABASE_REF_PROD` (mã project, trong Project Settings → General). Gemini key vẫn chỉ nằm trong Supabase Secrets.
 - PR từ fork không tự deploy (GitHub không cho fork đọc secret).
 
