@@ -8,7 +8,7 @@ Viết ngày 9/12. Không cần GitHub, không cần biết code. Việc chia th
   - A tạo 1 Google Sheet tên `eaternity-ket-qua-thu`, mỗi gói một tab, chia sẻ quyền sửa cho cả nhóm.
   - Link Sheet nằm ở đầu tab này trong Google Doc của nhóm, không đăng lên chỗ công khai.
 - **Ảnh phải trông thật** (như sinh viên tự chụp bữa ăn):
-  - ưu tiên tự chụp; mỗi món nhiều ảnh khác nhau: quán khác, góc thẳng và nghiêng, sáng và tối, đủ dĩa và ăn dở;
+  - ưu tiên tự chụp; các ảnh phải khác nhau: quán khác, góc thẳng và nghiêng, sáng và tối, đủ dĩa và ăn dở;
   - ảnh trên mạng chỉ lấy ảnh đời thường (ảnh review quán, ảnh người dùng đăng), không lấy ảnh quảng cáo, ảnh studio; ghi link nguồn; chỉ dùng trong nhóm để thử AI, không đưa vào app hay slide;
   - không có mặt người, không có giấy tờ, che số thẻ, số điện thoại trên hóa đơn.
 - **Thư mục ảnh chung trên Google Drive:**
@@ -30,10 +30,14 @@ Viết ngày 9/12. Không cần GitHub, không cần biết code. Việc chia th
 
 Gói miễn phí của AI Studio có thể được Google dùng để cải thiện sản phẩm: không gửi ảnh có mặt người, giấy tờ.
 
-## Gói 1: Ảnh món ăn (ưu tiên 1 hạn 13/12, ưu tiên 2 hạn 14/12)
+## Gói 1: Ảnh món ăn (hạn 16/12)
 
 - **Để làm gì:** đo AI nhận đúng món ở màn Chụp ảnh. Món cơ bản mà AI đọc sai thì người dùng mất tin tưởng, nên làm ưu tiên 1 trước.
-- **Mỗi món khoảng 10 ảnh** (tối thiểu 5). Nhiều người chia nhau theo món: ghi tên mình cạnh món trong tab Gói 1 trước khi chụp để không trùng.
+- **Sửa 15/12: mỗi món 1–2 ảnh, cả gói khoảng 50–70 ảnh.** Độ tin cậy của số đo phụ thuộc tổng số ảnh và độ đa dạng, không phải số ảnh mỗi món.
+  - Ưu tiên 1: mỗi món 1–2 ảnh (khoảng 40–50 ảnh). Ưu tiên 2: mỗi món tối đa 1 ảnh, chụp được món nào thì chụp (khoảng 10–20 ảnh).
+  - Hai ảnh cùng món phải khác nhau: quán khác, góc khác, sáng và tối. Hai ảnh giống nhau chỉ tính như một.
+  - Ảnh đã chụp dư thì cứ giữ, không cần xóa.
+  - Nhiều người chia nhau theo món: ghi tên mình cạnh món trong tab Gói 1 trước khi chụp để không trùng.
 - **Ưu tiên 1, món phổ biến (phải nhận đúng tên món):**
   - có trong bảng món: Phở bò tái nạm, Phở gà, Bún bò Huế, Bún riêu cua, Hủ tiếu Nam Vang, Mì Quảng, Cơm thịt kho trứng (thịt kho tàu), Cơm sườn rim mặn ngọt, Gà rán giòn truyền thống, Khoai tây chiên vàng giòn, Mì Ý sốt bò bằm, Pizza xúc xích pepperoni, Burger bò phô mai, Gỏi cuốn tôm thịt, Bánh tráng trộn, Trà sữa handmade;
   - chưa có trong bảng món (AI phải ra đúng tên và ước tính kcal): Cơm tấm sườn, Bánh mì thịt, Xôi mặn, Bún thịt nướng, Bún chả, Bánh cuốn, Bánh xèo, Cháo (lòng hoặc gà), Bò kho, Cơm gà xối mỡ, Cơm chiên dương châu, Mì xào.
@@ -47,7 +51,7 @@ Gói miễn phí của AI Studio có thể được Google dùng để cải thi
 - **Không cần chụp (dễ nhận):** món chỉ có trứng với cơm, mì, bún, bánh mì (Cơm trứng chiên cà chua, Cơm chiên trứng hành, Mì gói trứng cải, Bánh mì ốp la, Canh cà chua trứng…), Hột vịt lộn, các món chè, đồ uống khác, yến mạch.
 - **Thêm 5 ảnh không phải đồ ăn** (bàn học, phòng, cây…).
 - **Ghi vào Sheet (tab Gói 1):** `anh` (đường dẫn trong Drive), `mon_thuc_te` (tên đúng như cột `ten_mon` trong bảng món; món ngoài bảng ghi tên thường gọi), `co_trong_bang` (co/khong), `nhom_dam` (ga / bo_heo / ca / tom / dau_hu / trung / khac), `uu_tien` (1/2), `nguon` (tu_chup hoặc link), `nguoi`.
-- **Giữ riêng để đo:** mỗi món đánh dấu 3 ảnh ở cột `giu_rieng` = co. Các ảnh này không dùng để sửa prompt, chỉ dùng để đo trước khi pitch.
+- **Giữ riêng để đo:** món có 2 ảnh thì đánh dấu 1 ảnh ở cột `giu_rieng` = co. Các ảnh này không dùng để sửa prompt, chỉ dùng để đo trước khi pitch.
 
 ## Gói 2: Ảnh menu quán (hạn 13/12)
 
