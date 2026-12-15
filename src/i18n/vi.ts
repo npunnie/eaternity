@@ -11,6 +11,7 @@ export const vi = {
     hoSo: 'Hồ sơ',
   },
   khung: {
+    meoTrang: 'Mẹo dùng trang này',
     ghiMon: '+ Ghi món',
     ghiMonNhan: 'Ghi món',
     dong: 'Đóng',
@@ -116,6 +117,15 @@ export const vi = {
     },
     nhatKy: {
       title: 'Nhật ký',
+      tieuDe: (ngay: string) => `Nhật ký ${ngay.toLowerCase()}`,
+      meo: [
+        'Bấm "+ Thêm" ở từng bữa để tìm món, hoặc nút "+ Ghi món" để gõ, chụp ảnh.',
+        'Ghi nhầm thì bấm Xóa. Mũi tên ‹ › để xem ngày trước.',
+      ],
+      tongNgan: (kcal: string, p: number, c: number, f: number) => `Tổng ${kcal} kcal · P ${p} g · C ${c} g · F ${f} g`,
+      chuaGhiNgan: 'Chưa ghi.',
+      them: '+ Thêm',
+      xoaNgan: 'Xóa',
       subtitle: 'Ghi lại món đã ăn trong ngày.',
       ngayTruoc: 'Ngày trước',
       ngaySau: 'Ngày sau',

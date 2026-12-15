@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { buaGiaoDien } from '../components/BuaGiaoDien'
 import { EstimateNote } from '../components/EstimateNote'
-import { GhiBangChu } from '../components/GhiBangChu'
 import { Modal } from '../components/Modal'
 import { TheCalo7Ngay } from '../components/TheCalo7Ngay'
+import { TieuDeTrang } from '../components/TieuDeTrang'
 import { homNay, kho, luuTrenTrinhDuyet } from '../data'
 import { vi } from '../i18n/vi'
 import { baoDaGhiDong, useNhatKyDoi } from '../lib/suKien'
@@ -22,6 +20,7 @@ import type { Bua, MonAn, Ngay, NhatKyCoMon } from '../types'
 
 const t = vi.pages.nhatKy
 const tenBua = vi.pages.goiYMon.buaLuaChon
+const MAU_BUA: Record<Bua, string> = { sang: '#E0A23A', trua: '#D9822B', toi: '#6A6FC9', phu: '#D9603B' }
 
 export function NhatKy() {
   const [ngay, setNgay] = useState<Ngay>(homNay)
@@ -61,24 +60,24 @@ export function NhatKy() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold lg:text-3xl">{t.title}</h1>
-          <p className="mt-1 text-sm text-muted">{t.subtitle}</p>
-        </div>
-        <div className="flex items-center gap-1 rounded-full border border-line bg-white p-1 shadow-sm">
-          <NutTron nhan={t.ngayTruoc} onClick={() => doiNgay(-1)}>
-            ‹
-          </NutTron>
-          <span className="min-w-32 text-center text-sm font-semibold" aria-live="polite">
-            {tenNgay(ngay, hom)}
-          </span>
-          {/* Không cho sang ngày tương lai: nhật ký ghi món đã ăn. */}
-          <NutTron nhan={t.ngaySau} onClick={() => doiNgay(1)} tat={ngay >= hom}>
-            ›
-          </NutTron>
-        </div>
-      </div>
+      <TieuDeTrang
+        ten={t.tieuDe(tenNgay(ngay, hom))}
+        meo={[...t.meo, ...(luuTrenTrinhDuyet ? [t.duLieuMau, t.luuTam] : [])]}
+        phai={
+          <div className="flex items-center gap-1 rounded-full border border-line bg-white p-1 shadow-sm">
+            <NutTron nhan={t.ngayTruoc} onClick={() => doiNgay(-1)}>
+              ‹
+            </NutTron>
+            <span className="min-w-24 text-center text-sm font-semibold" aria-live="polite">
+              {tenNgay(ngay, hom)}
+            </span>
+            {/* Không cho sang ngày tương lai: nhật ký ghi món đã ăn. */}
+            <NutTron nhan={t.ngaySau} onClick={() => doiNgay(1)} tat={ngay >= hom}>
+              ›
+            </NutTron>
+          </div>
+        }
+      />
 
       {loi && (
         <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -86,73 +85,40 @@ export function NhatKy() {
         </p>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
-        <div className="flex flex-col gap-3">
-          <GhiBangChu key={ngay} ngay={ngay} onDaLuu={() => setLanTai((n) => n + 1)} />
-          {thuTuBua.map((b) => (
-            <section key={b} className="rounded-2xl bg-white p-4 shadow-sm lg:p-5">
-              <div className="flex items-center gap-3">
-                <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${buaGiaoDien[b].mau}`}>
-                  {buaGiaoDien[b].icon}
-                </span>
-                <div className="flex-1">
-                  <h2 className="font-bold">{tenBua[b].ten}</h2>
-                  {theoBua && (
-                    <p className="text-xs text-muted">
-                      {theoBua[b].length > 0
-                        ? `${t.soMon(theoBua[b].length)} · ${tongDinhDuong(theoBua[b]).kcal} kcal`
-                        : t.chuaGhi}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setThemVao(b)}
-                  aria-haspopup="dialog"
-                  aria-label={t.themVao(tenBua[b].ten)}
-                  className="rounded-full border border-brand px-3 py-1.5 text-sm font-semibold text-brand hover:bg-brand-soft"
-                >
-                  + {t.themMon}
-                </button>
-              </div>
+      {ds && ds.length > 0 && (
+        <p className="-mt-2 text-sm text-muted">
+          {t.tongNgan(tong.kcal.toLocaleString('vi-VN'), tong.proteinG, tong.carbG, tong.fatG)}
+        </p>
+      )}
 
-              {!theoBua && <p className="mt-3 text-sm text-muted">{t.dangTai}</p>}
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        {thuTuBua.map((b) => (
+          <section key={b} className="flex flex-col gap-2 rounded-[18px] bg-white px-3.5 py-3 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <span className="size-3 shrink-0 rounded-full" style={{ background: MAU_BUA[b] }} aria-hidden="true" />
+              <h2 className="flex-1 text-[15px] font-bold">{tenBua[b].ten}</h2>
               {theoBua && theoBua[b].length > 0 && (
-                <ul className="mt-3 divide-y divide-line border-t border-line">
-                  {theoBua[b].map((d) => (
-                    <DongMon key={d.id} d={d} onXoa={() => xoa(d.id)} />
-                  ))}
-                </ul>
+                <span className="text-[13px] text-muted">{tongDinhDuong(theoBua[b]).kcal.toLocaleString('vi-VN')} kcal</span>
               )}
-            </section>
-          ))}
-          <TheCalo7Ngay lanTai={lanTai} />
-        </div>
-
-        <aside className="flex flex-col gap-3 lg:sticky lg:top-10">
-          <section className="rounded-2xl bg-white p-4 shadow-sm lg:p-5">
-            <h2 className="text-sm font-semibold">{t.tongNgay}</h2>
-            <p className="mt-2">
-              <span className="text-3xl font-bold">{tong.kcal.toLocaleString('vi-VN')}</span>{' '}
-              <span className="text-sm text-muted">kcal</span>
-            </p>
-            <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
-              <ChiSo nhan="Protein" giaTri={tong.proteinG} mau="bg-brand-soft" />
-              <ChiSo nhan="Carb" giaTri={tong.carbG} mau="bg-[#FCEFD6]" />
-              <ChiSo nhan="Fat" giaTri={tong.fatG} mau="bg-[#FBE5DF]" />
-            </dl>
+              <button
+                type="button"
+                onClick={() => setThemVao(b)}
+                aria-haspopup="dialog"
+                aria-label={t.themVao(tenBua[b].ten)}
+                className="min-h-10 rounded-[10px] border border-brand bg-white px-3.5 text-[13px] font-bold text-brand hover:bg-brand-soft"
+              >
+                {t.them}
+              </button>
+            </div>
+            {!theoBua && <p className="text-[13px] text-muted">{t.dangTai}</p>}
+            {theoBua && theoBua[b].length === 0 && <p className="text-[13px] text-muted">{t.chuaGhiNgan}</p>}
+            {theoBua?.[b].map((d) => <DongMon key={d.id} d={d} onXoa={() => xoa(d.id)} />)}
           </section>
-          <Link
-            to="/chup-anh"
-            className="rounded-xl bg-brand px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-strong"
-          >
-            {t.chupAnh}
-          </Link>
-          {luuTrenTrinhDuyet && <p className="text-xs text-muted">{t.duLieuMau}</p>}
-          {luuTrenTrinhDuyet && <p className="text-xs text-muted">{t.luuTam}</p>}
-          <EstimateNote />
-        </aside>
+        ))}
       </div>
+
+      <TheCalo7Ngay lanTai={lanTai} />
+      <EstimateNote />
 
       <HopThemMon
         bua={themVao}
@@ -170,27 +136,25 @@ export function NhatKy() {
 function DongMon({ d, onXoa }: { d: NhatKyCoMon; onXoa: () => void }) {
   const dd = dinhDuongDong(d)
   return (
-    <li className="flex items-center gap-3 py-2.5">
+    <div className="flex items-center gap-2.5 border-t border-[#F2EBD3] pt-2">
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">
           {d.mon.ten}
           {d.mon.laUocTinh && <span className="ml-2 text-xs font-medium text-brand">{t.monUocTinh}</span>}
         </p>
         <p className="text-xs text-muted">
-          {moTaKhauPhan(d.soKhauPhan, d.mon.khauPhan)} · P {dd.proteinG} g · C {dd.carbG} g · F {dd.fatG} g
+          {moTaKhauPhan(d.soKhauPhan, d.mon.khauPhan)} · {dd.kcal} kcal · P {dd.proteinG} g
         </p>
       </div>
-      <span className="text-sm font-semibold whitespace-nowrap">{dd.kcal} kcal</span>
       <button
         type="button"
         onClick={onXoa}
         aria-label={t.xoaMon(d.mon.ten)}
-        title={t.xoa}
-        className="flex size-8 items-center justify-center rounded-full text-lg text-muted hover:bg-red-50 hover:text-red-700"
+        className="min-h-10 rounded-[10px] border border-line bg-white px-2.5 text-[13px] font-semibold text-red-700 hover:bg-red-50"
       >
-        ×
+        {t.xoaNgan}
       </button>
-    </li>
+    </div>
   )
 }
 
@@ -342,14 +306,5 @@ function NutTron(props: { nhan: string; onClick: () => void; tat?: boolean; chil
     >
       {props.children}
     </button>
-  )
-}
-
-function ChiSo(props: { nhan: string; giaTri: number; mau: string }) {
-  return (
-    <div className={`rounded-xl px-2 py-2 ${props.mau}`}>
-      <dt className="text-xs text-muted">{props.nhan}</dt>
-      <dd className="font-bold">{props.giaTri} g</dd>
-    </div>
   )
 }
