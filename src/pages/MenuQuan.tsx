@@ -5,6 +5,7 @@ import { EstimateNote } from '../components/EstimateNote'
 import { ai, homNay, kho } from '../data'
 import { anMon } from '../data/hanhDong'
 import { vi } from '../i18n/vi'
+import { baoDaGhiDong } from '../lib/suKien'
 import { buaTheoGio } from '../lib/goiYMon'
 import { xepMenu, type LyDoMenu, type MonMenuXep, type NhanMenu } from '../lib/menuQuan'
 import { thuTuBua, tongDinhDuong } from '../lib/nhatKy'
@@ -69,7 +70,8 @@ export function MenuQuan() {
   async function an(m: MonMenuXep) {
     setLoi('')
     try {
-      if (m.mon) await anMon(kho, m.mon.id, ngay, bua)
+      let id: string
+      if (m.mon) id = (await anMon(kho, m.mon.id, ngay, bua)).id
       else {
         const mon = await kho.luuMonUocTinh({
           ten: m.tenTrenMenu,
@@ -82,8 +84,9 @@ export function MenuQuan() {
           nguon: t.nguonAI,
           ...m.dd,
         })
-        await kho.themNhatKy({ ngay, bua, monId: mon.id, soKhauPhan: 1, cachNhap: 'uoc_tinh' })
+        id = (await kho.themNhatKy({ ngay, bua, monId: mon.id, soKhauPhan: 1, cachNhap: 'uoc_tinh' })).id
       }
+      baoDaGhiDong(vi.khung.daGhi(m.tenTrenMenu), [id], (id) => kho.xoaNhatKy(id))
       setBao(t.daGhi(m.tenTrenMenu, tenBua[bua].ten))
       setLanTai((n) => n + 1)
     } catch {

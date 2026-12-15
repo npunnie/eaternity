@@ -4,6 +4,7 @@ import { buaGiaoDien } from '../components/BuaGiaoDien'
 import { EstimateNote } from '../components/EstimateNote'
 import { ai, homNay, kho } from '../data'
 import { vi } from '../i18n/vi'
+import { baoDaGhiDong } from '../lib/suKien'
 import { DUNG_LUONG_TOI_DA, thuNhoAnh } from '../lib/anh'
 import { buaTheoGio } from '../lib/goiYMon'
 import { khauPhanNhanh, moTaKhauPhan, thuTuBua } from '../lib/nhatKy'
@@ -83,7 +84,8 @@ export function ChupAnh() {
           nguon: 'AI ước tính từ ảnh',
           ...d.uocTinh!,
         }))
-      await kho.themNhatKy({ ngay: homNay(), bua, monId: mon.id, soKhauPhan, cachNhap: 'anh' })
+      const dong = await kho.themNhatKy({ ngay: homNay(), bua, monId: mon.id, soKhauPhan, cachNhap: 'anh' })
+      baoDaGhiDong(vi.khung.daGhi(mon.ten), [dong.id], (id) => kho.xoaNhatKy(id))
       dieuHuong('/nhat-ky')
     } catch {
       setLoiLuu(t.loiGhi)

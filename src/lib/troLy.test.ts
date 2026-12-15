@@ -16,6 +16,8 @@ import {
   duongDanBoLoc,
   boiCanhGuiAI,
   kiemTraTraLoi,
+  docMam,
+  hoiNgayMai,
   taoBoiCanh,
   troLyGia,
   ungVienChoBua,
@@ -163,9 +165,8 @@ describe('app quyết định hỏi trước', () => {
 describe('Kho trong bối cảnh', () => {
   const coTrung = { ...dauVao, lo: [lo('t', 'nl-trung', 4, '2026-12-20'), lo('c', 'nl-ca-chua', 3, '2026-12-09')] }
   const b = taoBoiCanh(coTrung)
-  it('kho_dang_co: đồ còn hạn, hạn gần trước', () => {
-    const ten = (id: string) => monMau.find((m) => m.id === id)!.ten
-    expect(b.khoDangCo).toEqual([ten('nl-ca-chua'), ten('nl-trung')])
+  it('kho_dang_co: đồ còn hạn kèm lượng dễ đo, hạn gần trước', () => {
+    expect(b.khoDangCo).toEqual(['Cà chua: 3 quả (300 g)', 'Trứng gà: 4 quả (200 g)'])
   })
   it('món tự nấu đủ đồ trong Kho có trong ứng viên, trước món ăn ngoài, kèm đồ lấy từ Kho', () => {
     const i = b.ungVien.findIndex((u) => u.id === 'c:ct-trung-chien-ca-chua')
@@ -224,6 +225,60 @@ describe('kiemTraTraLoi', () => {
     expect(kiemTraTraLoi(null, b.ungVien)).toBeNull()
     expect(kiemTraTraLoi([1, 2], b.ungVien)).toBeNull()
     expect(kiemTraTraLoi({ thuc_don: [{ bua: 'trua', mon_id: 'm:khong_co' }] }, b.ungVien)).toBeNull()
+  })
+})
+
+describe('mâm từ Kho', () => {
+  const monAn = monMau.find((m) => m.loai === 'mon_an')!
+  it('món trùng tên bảng món lấy số của bảng; món lạ dùng số AI, đánh dấu ước tính; thiếu số thì bỏ', () => {
+    const u = docMam(
+      [
+        { ten: monAn.ten.toUpperCase(), kcal: 1, protein_g: 1 },
+        { ten: 'Bắp cải xào tỏi', kcal: 90, protein_g: 3, fat_g: 5 },
+        { ten: 'Trứng chiên' },
+      ],
+      'trua',
+      monMau,
+    )!
+    expect(u.id).toBe('k:trua')
+    expect(u.mam!.map((p) => [p.monId, p.kcal, p.uocTinh])).toEqual([
+      [monAn.id, monAn.kcal, monAn.laUocTinh],
+      [null, 90, true],
+    ])
+    expect(u.kcal).toBe(monAn.kcal + 90)
+  })
+  it('bữa sai mã hoặc không món nào dùng được thì bỏ cả mâm', () => {
+    expect(docMam([{ ten: 'Bắp cải luộc', kcal: 40, protein_g: 2 }], 'khuya', monMau)).toBeUndefined()
+    expect(docMam([{ ten: 'Bắp cải luộc' }], 'trua', monMau)).toBeUndefined()
+  })
+  it('kiemTraTraLoi nhận mục thuc_don có mam', () => {
+    const b = taoBoiCanh(dauVao)
+    const r = kiemTraTraLoi(
+      { loi_nhan: 'x', thuc_don: [{ bua: 'trua', mam: [{ ten: 'Bắp cải luộc', kcal: 40, protein_g: 2 }], ly_do: 'dùng bắp cải' }] },
+      b.ungVien,
+      b.bangMon,
+    )!
+    expect(r.thucDon[0].ungVien.ten).toBe('Bắp cải luộc')
+  })
+})
+
+describe('ngày mai', () => {
+  it('nhận ra câu hỏi cho ngày mai', () => {
+    expect(hoiNgayMai('ngày mai muốn tự nấu bữa trưa')).toBe(true)
+    expect(hoiNgayMai('trưa mai ăn gì')).toBe(true)
+    expect(hoiNgayMai('trưa nay ăn gì')).toBe(false)
+  })
+  it('tính đủ mục tiêu và đủ các bữa dù hôm nay đã ăn', () => {
+    const b = taoBoiCanh({
+      ...dauVao,
+      gio: 22,
+      daAn: { kcal: 2100, proteinG: 80, carbG: 0, fatG: 0 },
+      monDaAn: [{ bua: 'trua', ten: 'Cơm' }],
+      cau: 'ngày mai trưa tự nấu',
+    })
+    expect(b.keHoach).toBe('ngay_mai')
+    expect(b.conLai).toEqual({ kcal: 2000, protein_g: 70 })
+    expect(b.buaConLai).toEqual(['sang', 'trua', 'toi', 'phu'])
   })
 })
 

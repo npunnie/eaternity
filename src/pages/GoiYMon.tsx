@@ -5,7 +5,9 @@ import { EstimateNote } from '../components/EstimateNote'
 import { Modal } from '../components/Modal'
 import { ai, homNay, kho } from '../data'
 import { anMon, nauCongThuc } from '../data/hanhDong'
+import { BangNguyenLieu } from '../components/BangNguyenLieu'
 import { vi } from '../i18n/vi'
+import { baoDaGhiDong } from '../lib/suKien'
 import { lapDanhSachDiCho } from '../lib/diCho'
 import { khopPhongCach, khopTim, locTuKhoa, type BoLocAI, type PhongCach } from '../lib/goiYLoc'
 import { buaTheoGio, type Bua, type CachAn } from '../lib/goiYMon'
@@ -445,6 +447,7 @@ function HopChiTiet(props: {
   onXong: (thongBao: string) => void
 }) {
   const { g, dl, mucTieuNgay, ngay, bua } = props
+  const monTheoId = useMemo(() => new Map(dl.mon.map((m) => [m.id, m])), [dl.mon])
   const [dangLam, setDangLam] = useState(false)
   const [loi, setLoi] = useState('')
   const tenBua = t.buaLuaChon[bua].ten.toLowerCase()
@@ -463,7 +466,8 @@ function HopChiTiet(props: {
 
   const an = (monId: string, ten: string) =>
     lam(async () => {
-      await anMon(kho, monId, ngay, bua)
+      const d = await anMon(kho, monId, ngay, bua)
+      baoDaGhiDong(vi.khung.daGhi(ten), [d.id], (id) => kho.xoaNhatKy(id))
       return t.daGhi(ten, tenBua)
     })
 
@@ -511,28 +515,15 @@ function HopChiTiet(props: {
         <>
           <div>
             <h3 className="text-sm font-semibold">{t.nguyenLieu(g.congThuc.soPhut)}</h3>
-            <ul className="mt-1 flex flex-col gap-1 text-sm">
-              {g.congThuc.nguyenLieu.map(({ monId, luong }) => {
-                const thieu = tt.thieu.find((x) => x.monId === monId)
-                const dung = tt.dung.find((x) => x.monId === monId)
-                const trangThai = props.coSan.has(monId)
-                  ? t.luonCo
-                  : thieu
-                    ? t.conThieu(thieu.luong)
-                    : dung?.conNgay != null
-                      ? t.trongKho(dung.conNgay)
-                      : ''
-                return (
-                  <li key={monId} className="flex justify-between gap-2">
-                    <span>
-                      {props.tenMon.get(monId) ?? monId}
-                      {luong > 0 && <span className="text-muted"> × {so(luong)}</span>}
-                    </span>
-                    <span className={thieu ? 'text-red-700' : 'text-muted'}>{trangThai}</span>
-                  </li>
-                )
-              })}
-            </ul>
+            <div className="mt-1">
+              <BangNguyenLieu
+                nguyenLieu={g.congThuc.nguyenLieu}
+                monTheoId={monTheoId}
+                lo={dl.lo}
+                coSan={props.coSan}
+                ngay={ngay}
+              />
+            </div>
           </div>
           {g.congThuc.cacBuoc.length > 0 && (
             <ol className="list-decimal pl-5 text-sm">

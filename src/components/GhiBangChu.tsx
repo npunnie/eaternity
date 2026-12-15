@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ai, homNay, kho } from '../data'
 import { vi } from '../i18n/vi'
 import { docSoLuong, khopMon, tachCau, vietHoaDau } from '../lib/ghiBangChu'
+import { baoDaGhi } from '../lib/suKien'
 import { buaTheoGio } from '../lib/goiYMon'
 import { thuTuBua } from '../lib/nhatKy'
 import type { Bua, DinhDuong, MonAn, Ngay } from '../types'
@@ -117,16 +118,24 @@ export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void }) {
     setDangLuu(true)
     setLoi('')
     try {
+      const ids: string[] = []
       for (const d of ds) {
         const mon = await luuMon(d)
-        await kho.themNhatKy({
+        const dong = await kho.themNhatKy({
           ngay: props.ngay,
           bua,
           monId: mon.id,
           soKhauPhan: docSoLuong(d.soLuong)!,
           cachNhap: laUocTinh(d) ? 'uoc_tinh' : 'tay',
         })
+        ids.push(dong.id)
       }
+      baoDaGhi({
+        nhan: vi.khung.daGhi(ds.map((d) => d.ten).join(', ')),
+        lam: async () => {
+          for (const id of ids) await kho.xoaNhatKy(id)
+        },
+      })
       setDs(null)
       setCau('')
       props.onDaLuu()

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { homNay, kho } from '../data'
 import { vi } from '../i18n/vi'
 import { lapDanhSachDiCho } from '../lib/diCho'
+import { dinhLuong } from '../lib/dinhLuong'
 import { hanDungMacDinh, nhomHan, soNgayGiua, trangThaiCongThuc, xepTheoHan, type NhomHan } from '../lib/kho'
 import { congNgay } from '../lib/nhatKy'
 import { boDau } from '../data/ngay'
@@ -566,7 +567,7 @@ function DiCho({ dl, ngay, ten, monTheoId, lam }: PhanChung) {
                       {d.luong > 0 && (
                         <span className="font-normal text-muted">
                           {' '}
-                          × {d.luong} {m?.khauPhan.replace(/^1\s+/, '')}
+                          · {dinhLuong(d.luong, m)}
                         </span>
                       )}
                     </p>

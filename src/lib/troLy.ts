@@ -6,7 +6,8 @@
 import { boDau } from '../data/ngay'
 import type { Bua, CongThuc, DangMon, DinhDuong, HoSo, LoKho, MonAn, Ngay } from '../types'
 import type { CachAn } from './goiYMon'
-import { soNgayGiua } from './kho'
+import { dinhLuong } from './dinhLuong'
+import { luongDangCo, soNgayGiua } from './kho'
 import { chonMon, type GoiY, type LocDinhDuong } from './mealPicker'
 import { thuTuBua } from './nhatKy'
 
@@ -29,6 +30,20 @@ export type UngVien = {
   thieuTen?: string[]
   /** Tự nấu: tên đồ lấy từ Kho (tối đa 4). */
   dungTuKho?: string[]
+  /** Mâm từ Kho (id "k:<bữa>"): AI ghép 2–4 món nấu đơn giản từ đồ đang có. */
+  mam?: PhanMam[]
+}
+
+/** Một món trong mâm. monId: khớp món trong bảng món (lấy số của bảng); null: số do AI ước tính. */
+export type PhanMam = {
+  ten: string
+  monId: string | null
+  kcal: number
+  proteinG: number
+  fatG: number
+  uocTinh: boolean
+  /** Định lượng dễ đo AI ghi, ví dụ "2 quả trứng (100 g)". */
+  dinhLuong?: string
 }
 
 /** Hồ sơ gửi AI để trả lời theo đúng người dùng. null: chưa lưu hồ sơ, mục tiêu đang là mức chung. */
@@ -36,6 +51,10 @@ export type HoSoGuiAI = Pick<HoSo, 'gioiTinh' | 'tuoi' | 'chieuCaoCm' | 'canNang
 
 export type BoiCanh = {
   ngay: Ngay
+  /** ngay_mai: người dùng hỏi cho ngày mai, tính đủ mục tiêu cả ngày, chưa ăn gì. */
+  keHoach: 'hom_nay' | 'ngay_mai'
+  /** Bảng món để app khớp tên món trong mâm AI ghép (không gửi AI). */
+  bangMon: readonly MonAn[]
   hoSo: HoSoGuiAI | null
   gio: number
   mucTieu: { kcal: number; protein_g: number }
@@ -184,6 +203,8 @@ export type DauVaoBoiCanh = {
   cau?: string
   /** Hồ sơ đã lưu; không có thì AI biết mục tiêu đang là mức chung. */
   hoSo?: HoSo | null
+  /** Lượt trước đang lên kế hoạch ngày mai và câu này không nói "nay": vẫn tính cho ngày mai. */
+  ngayMai?: boolean
 }
 
 /**
@@ -191,7 +212,12 @@ export type DauVaoBoiCanh = {
  * - trước hết các món khớp loại món trong câu (tối đa 15, xếp theo Meal Picker của bữa được hỏi);
  * - rồi mỗi bữa (bữa được hỏi, hoặc bữa còn lại) lấy 12 món điểm cao nhất.
  */
-export function taoBoiCanh(v: DauVaoBoiCanh): BoiCanh {
+export function taoBoiCanh(v0: DauVaoBoiCanh): BoiCanh {
+  const ngayMai = !!v0.ngayMai || (!!v0.cau && hoiNgayMai(v0.cau))
+  // Ngày mai: chưa ăn gì, còn đủ các bữa, còn đủ mục tiêu cả ngày.
+  const v: DauVaoBoiCanh = ngayMai
+    ? { ...v0, gio: 0, monDaAn: [], daAn: { kcal: 0, proteinG: 0, carbG: 0, fatG: 0 } }
+    : v0
   const conLai = buaConLai(v.gio, new Set(v.monDaAn.map((m) => m.bua)))
   const duocHoi = v.cau ? buaTrongCau(v.cau) : []
   const caNgay = !!v.cau && duocHoi.length > 0 && hoiCaNgay(v.cau)
@@ -229,18 +255,24 @@ export function taoBoiCanh(v: DauVaoBoiCanh): BoiCanh {
     .filter((l) => l.ten && l.con_ngay >= 0 && l.con_ngay <= 3)
     .sort((a, b) => a.con_ngay - b.con_ngay)
     .slice(0, 8)
+  // Đồ đang có kèm lượng ("Trứng gà: 3 quả (150 g)"), để AI ghi định lượng không vượt Kho.
+  const monTheoId = new Map(v.monAn.map((m) => [m.id, m]))
   const khoDangCo = [
     ...new Set(
       [...v.lo]
         .filter((l) => l.soLuong > 0 && soNgayGiua(v.ngay, l.hanDung) >= 0)
         .sort((a, b) => a.hanDung.localeCompare(b.hanDung))
-        .map((l) => tenMon.get(l.monId) ?? '')
-        .filter(Boolean),
+        .map((l) => l.monId),
     ),
-  ].slice(0, 20)
+  ]
+    .filter((id) => tenMon.has(id))
+    .map((id) => `${tenMon.get(id)}: ${dinhLuong(luongDangCo(v.lo, id, v.ngay), monTheoId.get(id))}`)
+    .slice(0, 20)
   const h = v.hoSo
   return {
     ngay: v.ngay,
+    keHoach: ngayMai ? 'ngay_mai' : 'hom_nay',
+    bangMon: v.monAn,
     hoSo: h
       ? { gioiTinh: h.gioiTinh, tuoi: h.tuoi, chieuCaoCm: h.chieuCaoCm, canNangKg: h.canNangKg, mucVanDong: h.mucVanDong, mucTieu: h.mucTieu }
       : null,
@@ -267,6 +299,7 @@ export function taoBoiCanh(v: DauVaoBoiCanh): BoiCanh {
 export function boiCanhGuiAI(b: BoiCanh) {
   return {
     ngay: b.ngay,
+    ke_hoach: b.keHoach,
     gio: b.gio,
     ho_so: b.hoSo && {
       gioi_tinh: b.hoSo.gioiTinh,
@@ -299,6 +332,7 @@ export function boiCanhGuiAI(b: BoiCanh) {
       ...(u.dungDoSapHet && { dung_do_sap_het: true }),
       ...(u.thieuTen?.length && { thieu_ten: u.thieuTen }),
       ...(u.dungTuKho?.length && { dung_tu_kho: u.dungTuKho }),
+      ...(u.mam?.length && { mam: u.mam.map((p) => p.ten) }),
     })),
   }
 }
@@ -317,7 +351,7 @@ const trong = <T extends string>(x: unknown, ds: readonly T[]): x is T => typeof
  * Kiểm JSON AI trả về. Bỏ món không có trong ứng viên, bữa sai mã, chữ quá dài.
  * Trả null khi không dùng được (không phải object, không có lời nhắn lẫn thực đơn).
  */
-export function kiemTraTraLoi(raw: unknown, ungVien: readonly UngVien[]): TraLoiTroLy | null {
+export function kiemTraTraLoi(raw: unknown, ungVien: readonly UngVien[], bangMon: readonly MonAn[] = []): TraLoiTroLy | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const r = raw as Record<string, unknown>
   const theoId = new Map(ungVien.map((u) => [u.id, u]))
@@ -326,7 +360,7 @@ export function kiemTraTraLoi(raw: unknown, ungVien: readonly UngVien[]): TraLoi
     for (const x of r.thuc_don) {
       if (!x || typeof x !== 'object') continue
       const m = x as Record<string, unknown>
-      const u = typeof m.mon_id === 'string' ? theoId.get(m.mon_id) : undefined
+      const u = (typeof m.mon_id === 'string' ? theoId.get(m.mon_id) : undefined) ?? docMam(m.mam, m.bua, bangMon)
       if (!u || !trong(m.bua, BUA) || thucDon.some((t) => t.bua === m.bua)) continue
       thucDon.push({ bua: m.bua, ungVien: u, lyDo: chuoi(m.ly_do, 160) })
     }
@@ -367,6 +401,67 @@ export function kiemTraTraLoi(raw: unknown, ungVien: readonly UngVien[]): TraLoi
     boLoc,
     tuChoi,
   }
+}
+
+const soTrong = (x: unknown, toiDa: number) => (typeof x === 'number' && x >= 0 && x <= toiDa ? x : null)
+
+/**
+ * Đọc mâm AI ghép từ Kho: 2–4 món. Món khớp bảng món thì lấy số của bảng; không khớp thì dùng số AI
+ * ước tính (đánh dấu ✦), thiếu số thì bỏ món đó. Còn dưới 1 món thì bỏ cả mâm.
+ */
+export function docMam(raw: unknown, bua: unknown, bangMon: readonly MonAn[]): UngVien | undefined {
+  if (!Array.isArray(raw) || !trong(bua, BUA)) return undefined
+  const phan: PhanMam[] = []
+  for (const x of raw.slice(0, 4)) {
+    if (!x || typeof x !== 'object') continue
+    const p = x as Record<string, unknown>
+    const ten = chuoi(p.ten, 60)
+    if (!ten) continue
+    const m = khopTen(ten, bangMon)
+    const dl = chuoi(p.dinh_luong, 80) || undefined
+    if (m) {
+      phan.push({ ten: m.ten, monId: m.id, kcal: m.kcal, proteinG: m.proteinG, fatG: m.fatG, uocTinh: m.laUocTinh, dinhLuong: dl })
+      continue
+    }
+    const kcal = soTrong(p.kcal, 1500)
+    const proteinG = soTrong(p.protein_g, 150)
+    if (kcal === null || proteinG === null) continue
+    phan.push({ ten, monId: null, kcal, proteinG, fatG: soTrong(p.fat_g, 150) ?? 0, uocTinh: true, dinhLuong: dl })
+  }
+  if (!phan.length) return undefined
+  return {
+    id: `k:${bua}`,
+    ten: phan.map((p) => p.ten).join(' + '),
+    cach: 'tu_nau',
+    dangMon: 'com',
+    kcal: phan.reduce((t, p) => t + p.kcal, 0),
+    proteinG: phan.reduce((t, p) => t + p.proteinG, 0),
+    fatG: phan.reduce((t, p) => t + p.fatG, 0),
+    mam: phan,
+  }
+}
+
+/** Khớp tên món trong mâm với bảng món: trùng tên (không dấu) trước, rồi tên bảng nằm trọn trong tên AI. */
+function khopTen(ten: string, bangMon: readonly MonAn[]): MonAn | null {
+  const k = boDau(ten)
+  const dung = bangMon.find((m) => boDau(m.ten) === k)
+  if (dung) return dung
+  let tot: MonAn | null = null
+  for (const m of bangMon) {
+    const tm = boDau(m.ten)
+    // Chỉ nhận khi tên bảng dài ít nhất 2 chữ và phủ gần hết tên AI, để "trứng" không khớp "trứng chiên cà chua".
+    if (tm.includes(' ') && ` ${k} `.includes(` ${tm} `) && tm.length >= k.length * 0.7 && (!tot || tm.length > boDau(tot.ten).length))
+      tot = m
+  }
+  return tot
+}
+
+/** Câu nói về hôm nay ("trưa nay", "hôm nay"): thôi lên kế hoạch ngày mai. */
+export const noiHomNay = (cau: string) => / (nay|hom nay) /.test(` ${boDau(cau)} `)
+
+/** Câu hỏi cho ngày mai ("mai ăn gì", "trưa mai", "ngày mai"). */
+export function hoiNgayMai(cau: string): boolean {
+  return / (ngay mai|mai an|trua mai|toi mai|sang mai|chieu mai|mai minh|mai toi|mai muon) /.test(` ${boDau(cau)} `)
 }
 
 /** Đường dẫn mở Gợi ý món đã lọc sẵn. */

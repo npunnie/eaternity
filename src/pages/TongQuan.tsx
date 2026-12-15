@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { EstimateNote } from '../components/EstimateNote'
 import { homNay, kho } from '../data'
 import { vi } from '../i18n/vi'
+import { useNhatKyDoi } from '../lib/suKien'
 import { soLoCanhBao, soNgayGiua, xepTheoHan } from '../lib/kho'
 import { tongDinhDuong } from '../lib/nhatKy'
 import { tinhMucTieu, type KetQuaMucTieu } from '../lib/nutrition'
@@ -24,6 +25,7 @@ export function TongQuan() {
   const [dl, setDl] = useState<DuLieu | null>(null)
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
+  const doiNgoai = useNhatKyDoi()
   const [gio] = useState(() => new Date().getHours())
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export function TongQuan() {
     return () => {
       huy = true
     }
-  }, [lanTai])
+  }, [lanTai, doiNgoai])
 
   const docLai = () => setLanTai((n) => n + 1)
   const themNuoc = () => kho.themNuoc(250).then(docLai, () => setLoi(t.loi))

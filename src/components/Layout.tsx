@@ -4,6 +4,7 @@ import { BottomNav } from './BottomNav'
 import { Decor } from './Decor'
 import { ChatIcon, LeafIcon } from './Icons'
 import { Sidebar } from './Sidebar'
+import { ThongBaoHoanTac } from './ThongBaoHoanTac'
 
 // Khung chung. Máy tính (từ 1024 px): menu bên trái, nội dung rộng tới 72rem.
 // Điện thoại: thanh trên + thanh điều hướng dưới, nội dung một cột.
@@ -31,6 +32,7 @@ export function Layout() {
         </main>
       </div>
       <BottomNav />
+      <ThongBaoHoanTac />
     </div>
   )
 }
