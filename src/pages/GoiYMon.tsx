@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { buaGiaoDien } from '../components/BuaGiaoDien'
 import { EstimateNote } from '../components/EstimateNote'
+import { TieuDeTrang } from '../components/TieuDeTrang'
 import { Modal } from '../components/Modal'
 import { ai, homNay, kho } from '../data'
 import { anMon, nauCongThuc } from '../data/hanhDong'
@@ -134,25 +135,23 @@ export function GoiYMon() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-bold lg:text-3xl">{t.title}</h1>
-        <p className="mt-1 text-sm text-muted">{t.subtitle}</p>
-        <Link to="/tro-ly" className="mt-1 inline-block text-sm font-semibold text-brand hover:underline">
+      <div className="flex flex-col items-start gap-1.5">
+        <TieuDeTrang ten={t.title} meo={t.meo} />
+        <Link
+          to="/tro-ly"
+          className="flex min-h-8 items-center rounded-full border border-[#C7DEEC] bg-white px-3 text-xs font-semibold text-[#235673]"
+        >
           {t.nganLoc}
         </Link>
       </div>
-      <Link
-        to="/len-mon"
-        className="self-start rounded-xl border border-brand bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-brand-soft"
-      >
-        {t.lenMon}
-      </Link>
-      <Link
-        to="/menu-quan"
-        className="self-start rounded-xl border border-brand bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-brand-soft"
-      >
-        {t.chupMenu}
-      </Link>
+      <div role="tablist" aria-label={t.kieuGoiY} className="flex gap-1 self-start rounded-full bg-white p-1 shadow-sm">
+        <span role="tab" aria-selected="true" className="flex min-h-9 items-center rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white">
+          {t.tabBuaNay}
+        </span>
+        <Link role="tab" aria-selected="false" to="/len-mon" className="flex min-h-9 items-center rounded-full px-3.5 text-[13px] font-semibold">
+          {t.tabLenMon}
+        </Link>
+      </div>
 
       {tuTroLy && (
         <p className="rounded-xl bg-[#EEF5FA] px-4 py-3 text-sm text-[#235673] lg:max-w-3xl">{t.locTuTroLy}</p>
@@ -179,100 +178,96 @@ export function GoiYMon() {
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:max-w-3xl">
+      <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => setMo('bua')}
           aria-haspopup="dialog"
-          className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left shadow-sm hover:border-brand"
+          className="flex min-h-16 items-center gap-2.5 rounded-[18px] border border-line bg-white p-3 text-left shadow-sm hover:border-brand"
         >
-          <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${buaGiaoDien[bua].mau}`}>
+          <span className={`flex size-[38px] shrink-0 items-center justify-center rounded-xl ${buaGiaoDien[bua].mau}`}>
             {buaGiaoDien[bua].icon}
           </span>
-          <span className="flex flex-1 flex-col">
-            <span className="text-xs text-muted">{t.bua}</span>
-            <span className="text-lg font-bold">{t.buaLuaChon[bua].ten}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[11px] text-muted">{t.bua}</span>
+            <span className="text-[15px] font-bold whitespace-nowrap">{t.buaLuaChon[bua].ten}</span>
           </span>
-          <span className="text-xs font-medium text-brand">{t.bamDeDoi} ▾</span>
+          <span className="text-xs font-semibold text-brand" aria-hidden="true">
+            ▾
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setNauTuKho((b) => !b)}
           aria-pressed={nauTuKho}
-          className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left shadow-sm ${
+          className={`flex min-h-16 items-center gap-2.5 rounded-[18px] border p-[11px] text-left shadow-sm ${
             nauTuKho ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-brand'
           }`}
         >
-          <span
-            className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#E1EEF7] text-2xl"
-            aria-hidden="true"
-          >
+          <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-[#E1EEF7] text-xl" aria-hidden="true">
             🧊
           </span>
-          <span className="flex flex-1 flex-col">
-            <span className="font-bold">{t.nauTuKho}</span>
-            <span className="text-xs text-muted">{t.soMonDuDo(soMonDuDo)}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xs text-muted">{t.nauTuKho}</span>
+            <span className="text-[15px] font-bold">{t.duDoNgan(soMonDuDo)}</span>
           </span>
-          <span
-            aria-hidden="true"
-            className={`flex h-6 w-11 items-center rounded-full p-0.5 ${nauTuKho ? 'justify-end bg-brand' : 'bg-line'}`}
-          >
-            <span className="size-5 rounded-full bg-white shadow" />
-          </span>
+          <span className="text-[13px] font-bold text-brand">{nauTuKho ? t.dangLoc : t.loc}</span>
         </button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {!nauTuKho && (
-          <div role="radiogroup" aria-label={t.cachAn} className="flex gap-2">
-            {(Object.entries(t.cachAnLuaChon) as [CachAn, string][]).map(([k, nhan]) => (
-              <label
-                key={k}
-                className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-brand ${
-                  cachAn === k ? 'border-brand bg-brand text-white' : 'border-line bg-white'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="cachAn"
-                  className="sr-only"
-                  checked={cachAn === k}
-                  onChange={() => setCachAn(k)}
-                />
-                {nhan}
-              </label>
-            ))}
-          </div>
-        )}
+        <form onSubmit={hoiAI} className="flex min-w-0 flex-[1_1_320px] gap-2">
+          <input
+            type="text"
+            aria-label={t.aiGoiY}
+            autoComplete="off"
+            value={cauAI}
+            placeholder={t.aiGoiYViDu}
+            onChange={(e) => setCauAI(e.target.value)}
+            className="min-h-[46px] min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-sm outline-none focus:border-brand"
+          />
+          <button
+            type="submit"
+            disabled={dangHoiAI || !cauAI.trim()}
+            className="min-h-[46px] rounded-xl bg-[#2F6E95] px-3.5 text-[13px] font-bold whitespace-nowrap text-white disabled:opacity-60"
+          >
+            {dangHoiAI ? t.aiDangLoc : t.aiGoiY}
+          </button>
+        </form>
+        <Link
+          to="/menu-quan"
+          className="ml-auto flex min-h-[38px] items-center rounded-full border border-line bg-white px-3.5 text-[13px] font-bold whitespace-nowrap"
+        >
+          {t.chupMenu}
+        </Link>
+      </div>
+
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {!nauTuKho &&
+          (Object.entries(t.cachAnLuaChon) as [CachAn, string][]).map(([k, nhan]) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={cachAn === k}
+              onClick={() => setCachAn(k)}
+              className={`min-h-[38px] shrink-0 rounded-full border px-3 text-[13px] font-semibold whitespace-nowrap ${
+                cachAn === k ? 'border-brand bg-brand text-white' : 'border-line bg-white'
+              }`}
+            >
+              {nhan}
+            </button>
+          ))}
         <button
           type="button"
           onClick={() => setMo('loc')}
           aria-haspopup="dialog"
-          className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium hover:border-brand"
+          className="ml-auto min-h-[38px] shrink-0 rounded-full border border-line bg-white px-3.5 text-[13px] font-bold whitespace-nowrap"
         >
-          {t.boLoc}
+          ☰ {t.boLoc}
           {soLoc > 0 && <span className="ml-1.5 rounded-full bg-brand px-1.5 text-xs text-white">{soLoc}</span>}
         </button>
       </div>
 
-      <form onSubmit={hoiAI} className="flex gap-2 lg:max-w-3xl">
-        <input
-          type="text"
-          aria-label={t.aiGoiY}
-          autoComplete="off"
-          value={cauAI}
-          placeholder={t.aiGoiYViDu}
-          onChange={(e) => setCauAI(e.target.value)}
-          className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
-        />
-        <button
-          type="submit"
-          disabled={dangHoiAI || !cauAI.trim()}
-          className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white hover:bg-brand-strong disabled:opacity-60"
-        >
-          {dangHoiAI ? t.aiDangLoc : t.aiGoiY}
-        </button>
-      </form>
       {baoAI && (
         <p role="status" className="flex items-center gap-2 rounded-xl bg-[#EEF5FA] px-4 py-3 text-sm text-[#235673] lg:max-w-3xl">
           <span className="flex-1">
@@ -288,7 +283,7 @@ export function GoiYMon() {
       {!ds && !loi && <p className="text-sm text-muted">{t.dangTai}</p>}
       {ds && ds.length === 0 && <p className="text-sm text-muted">{t.khongCoMon}</p>}
       {ds && ds.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:max-w-3xl">
+        <ul className="grid items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {ds.map((g) => (
             <li key={g.kieu === 'mon' ? g.mon.id : g.congThuc.id}>
               <TheMon g={g} tenMon={tenMon} onMo={() => setChiTiet(g)} />
@@ -416,10 +411,10 @@ function TheMon({ g, tenMon, onMo }: { g: GoiY; tenMon: ReadonlyMap<string, stri
       type="button"
       onClick={onMo}
       aria-haspopup="dialog"
-      className="flex h-full w-full flex-col gap-1.5 rounded-2xl bg-white p-4 text-left shadow-sm hover:shadow-md"
+      className="flex h-full w-full flex-col gap-1.5 rounded-[18px] bg-white p-3 text-left shadow-sm hover:shadow-md"
     >
       <span className="flex items-start gap-2">
-        <span className="flex-1 font-semibold">
+        <span className="flex-1 text-[15px] font-bold">
           {ten}
           {g.kieu === 'mon' && g.mon.laUocTinh && (
             <span className="ml-2 text-xs font-medium text-brand">{t.uocTinh}</span>
