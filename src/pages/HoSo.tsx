@@ -3,6 +3,7 @@ import { CaiDatNhacHan } from '../components/CaiDatNhacHan'
 import { EstimateNote } from '../components/EstimateNote'
 import { Modal } from '../components/Modal'
 import { TheMucTieu } from '../components/TheMucTieu'
+import { TieuDeTrang } from '../components/TieuDeTrang'
 import { kho, luuTrenTrinhDuyet } from '../data'
 import {
   docHoSoDaLuu,
@@ -80,13 +81,10 @@ export function HoSo() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-bold lg:text-3xl">{t.title}</h1>
-        <p className="mt-1 text-sm text-muted">{t.subtitle}</p>
-      </div>
+      <TieuDeTrang ten={t.title} meo={[t.subtitle, ...t.plan]} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
-        <form onSubmit={luu} noValidate className="flex flex-col gap-5 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
+        <form id="ho-so" onSubmit={luu} noValidate className="flex flex-col gap-5 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
           <Truong nhan={f.gioiTinh} loi={loi.gioiTinh}>
             <NhomNut<GioiTinh>
               ten="gioiTinh"
@@ -161,10 +159,15 @@ export function HoSo() {
 
           <CaiDatNhacHan />
 
+        </form>
+
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-10">
+          <TheMucTieu kq={kqXemTruoc} sua={{ value: nhap.kcalTuChon, onChange: (v) => doi('kcalTuChon', v), loi: loi.kcalTuChon }} />
           <button
             type="submit"
+            form="ho-so"
             disabled={trangThai === 'dangLuu'}
-            className="rounded-xl bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="min-h-12 rounded-xl bg-brand px-4 text-[15px] font-bold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {f.luu}
           </button>
@@ -182,10 +185,6 @@ export function HoSo() {
                   ? f.loiLuu
                   : ''}
           </p>
-        </form>
-
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-10">
-          <TheMucTieu kq={kqXemTruoc} sua={{ value: nhap.kcalTuChon, onChange: (v) => doi('kcalTuChon', v), loi: loi.kcalTuChon }} />
           <p className="rounded-xl bg-brand-soft p-3 text-sm">{t.outOfScope}</p>
           {luuTrenTrinhDuyet && <p className="text-xs text-muted">{f.luuTam}</p>}
           <EstimateNote />

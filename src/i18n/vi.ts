@@ -241,6 +241,9 @@ export const vi = {
     },
     whatIf: {
       title: 'What-if',
+      tieuDe: 'Nếu mình đổi một thói quen…',
+      truocSau: 'Trong 30 ngày: trước và sau',
+      chuaCoKq: 'Gõ thói quen muốn đổi hoặc chọn món bên trái để xem chênh lệch.',
       subtitle: 'Nếu đổi một món quen, 30 ngày sau chênh bao nhiêu kcal?',
       meo: 'Cách dùng',
       meoNoiDung: [
