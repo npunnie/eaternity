@@ -99,7 +99,7 @@ export type CaiDatNhac = {
   daNhac: Ngay | null
 }
 
-export const NHAC_MAC_DINH: CaiDatNhac = { bat: false, gio: 18, truoc: 1, daNhac: null }
+export const NHAC_MAC_DINH: CaiDatNhac = { bat: false, gio: 17, truoc: 1, daNhac: null }
 
 export const docNhac = (noi = noiMacDinh()): CaiDatNhac => doc(KHOA.nhac, NHAC_MAC_DINH, noi)
 export function luuNhac(c: CaiDatNhac, noi = noiMacDinh()) {

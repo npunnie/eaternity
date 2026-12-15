@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { CaiDatNhacHan } from '../components/CaiDatNhacHan'
 import { EstimateNote } from '../components/EstimateNote'
 import { Modal } from '../components/Modal'
 import { TheMucTieu } from '../components/TheMucTieu'
@@ -157,6 +158,8 @@ export function HoSo() {
               onChon={(v) => doi('cheDoAn', v)}
             />
           </Truong>
+
+          <CaiDatNhacHan />
 
           <button
             type="submit"

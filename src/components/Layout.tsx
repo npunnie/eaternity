@@ -5,6 +5,7 @@ import { Decor } from './Decor'
 import { GhiMonSheet } from './GhiMonSheet'
 import { ChatIcon, LeafIcon, UserIcon } from './Icons'
 import { ngayHienThi } from './ngayHienThi'
+import { NhacHanDung } from './NhacHanDung'
 import { Sidebar } from './Sidebar'
 import { ThongBaoHoanTac } from './ThongBaoHoanTac'
 
@@ -47,6 +48,7 @@ export function Layout() {
       <BottomNav />
       <GhiMonSheet />
       <ThongBaoHoanTac />
+      <NhacHanDung />
     </div>
   )
 }
