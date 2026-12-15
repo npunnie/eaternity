@@ -1,6 +1,7 @@
 // AI GIẢ: không gửi ảnh đi đâu. Chọn 2 món mẫu theo kích thước ảnh (cùng ảnh ra cùng kết quả)
 // và thêm 1 món lạ có số ước tính, để thử đủ các trường hợp trên giao diện.
 
+import { kiemTraCongThucAI } from '../lib/timCongThuc'
 import { vietHoaDau } from '../lib/ghiBangChu'
 import type { DinhDuong, MonAn } from '../types'
 import type { AI } from './ai'
@@ -137,6 +138,31 @@ export function taoAIGia({ mon = monMau, choMs = 1200 }: Tuy = {}): AI {
           tuChoi: null,
         },
       }
+    },
+    async timCongThuc(v) {
+      await cho()
+      const raw = {
+        loi_nhan: 'Công thức giả lập để thử giao diện.',
+        cong_thuc: [
+          {
+            ten: `Trứng chiên ${v.cau.split(/[,+]/)[0].trim().toLowerCase()}`,
+            so_phut: 15,
+            kcal: 420,
+            protein_g: 18,
+            carb_g: 45,
+            fat_g: 18,
+            nguyen_lieu: [
+              { ten: 'Trứng gà', dinh_luong: '2 quả (100 g)', gam: 100 },
+              { ten: 'Cơm trắng', dinh_luong: '1 chén (150 g)', gam: 150 },
+              { ten: v.cau.split(/[,+]/)[0].trim() || 'Rau', dinh_luong: '1 nắm (80 g)', gam: 80 },
+            ],
+            cac_buoc: ['Đánh trứng với chút nước mắm', 'Xào sơ nguyên liệu', 'Đổ trứng vào, chiên vàng hai mặt'],
+          },
+        ],
+        tu_choi: null,
+      }
+      const kq = kiemTraCongThucAI(raw, v.bangMon)
+      return kq ? { ok: true, duLieu: kq } : { ok: false, thongBao: 'Giả lập lỗi.' }
     },
   }
 }

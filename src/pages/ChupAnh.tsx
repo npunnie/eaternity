@@ -1,3 +1,4 @@
+import { TieuDeTrang } from '../components/TieuDeTrang'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { buaGiaoDien } from '../components/BuaGiaoDien'
@@ -98,14 +99,11 @@ export function ChupAnh() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-bold lg:text-3xl">{t.title}</h1>
-        <p className="mt-1 text-sm text-muted">{t.subtitle}</p>
-      </div>
+      <TieuDeTrang ten={t.title} meo={[t.subtitle]} />
 
       {ai.laGia && <p className="rounded-xl bg-[#FFF1CC] px-4 py-3 text-sm">{t.aiGia}</p>}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6">
+      <div className="flex flex-col gap-3 lg:max-w-[760px]">
         <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
           <fieldset>
             <legend className="text-sm font-semibold">{t.bua}</legend>
@@ -132,7 +130,7 @@ export function ChupAnh() {
           {anh ? (
             <img src={anh.url} alt={t.anhXemTruoc} className="max-h-80 w-full rounded-xl object-cover" />
           ) : (
-            <div className="flex aspect-[4/3] items-center justify-center rounded-xl border-2 border-dashed border-line bg-cream">
+            <div className="flex h-48 items-center justify-center rounded-xl border-2 border-dashed border-line bg-cream lg:h-56">
               <svg viewBox="0 0 24 24" className="size-12 text-muted" aria-hidden="true">
                 <path
                   d="M4 8h3l2-3h6l2 3h3v11H4Z"
@@ -166,8 +164,10 @@ export function ChupAnh() {
           <p className="text-xs text-muted">{t.riengTu}</p>
         </section>
 
-        <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm lg:p-6" aria-live="polite">
-          {tt.buoc === 'chon' && <p className="text-sm text-muted">{t.subtitle}</p>}
+        <section
+          className={`flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm lg:p-6 ${tt.buoc === 'chon' ? 'sr-only' : ''}`}
+          aria-live="polite"
+        >
           {tt.buoc === 'dangNhan' && <p className="text-sm">{t.dangNhanDien}</p>}
           {tt.buoc === 'loi' && (
             <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">

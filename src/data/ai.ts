@@ -3,7 +3,8 @@
 
 import type { BoLocAI } from '../lib/goiYLoc'
 import type { KetQuaKhoAI } from '../lib/scanKho'
-import type { Bua, KetQuaAI, MonAIDoan, MonMenuAI, MonUocTinhAI } from '../types'
+import type { KetQuaTimCongThuc } from '../lib/timCongThuc'
+import type { Bua, KetQuaAI, MonAIDoan, MonAn, MonMenuAI, MonUocTinhAI } from '../types'
 
 /** Chế độ của hàm scan-kho; trùng giá trị kho_lo.nguon_nhap. */
 export type CheDoQuetKho = 'hoa_don' | 'anh_do_moi' | 'kiem_ke'
@@ -34,4 +35,15 @@ export type AI = {
   docMenu(anh: Blob): Promise<KetQuaAI<MonMenuAI[]>>
   /** Đọc ảnh hóa đơn, đồ mới mua hoặc tủ lạnh (hàm scan-kho): nguyên liệu và số phần, chưa ghi vào Kho. */
   quetKho(anh: Blob, cheDo: CheDoQuetKho): Promise<KetQuaAI<KetQuaKhoAI>>
+  /** ✦ Tìm công thức (hàm tim-cong-thuc): 2–3 công thức từ nguyên liệu người dùng gõ, có định lượng kèm gam. */
+  timCongThuc(v: DauVaoTimCongThuc): Promise<KetQuaAI<KetQuaTimCongThuc>>
+}
+
+export type DauVaoTimCongThuc = {
+  cau: string
+  /** Đồ đang có kèm lượng ("Trứng gà: 4 quả (200 g)"). */
+  khoDangCo: string[]
+  /** Bảng món: tên nguyên liệu gửi AI, và để khớp nguyên liệu AI trả về. */
+  bangMon: readonly MonAn[]
+  cheDoAn: 'binh_thuong' | 'chay'
 }

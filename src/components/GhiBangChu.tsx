@@ -28,7 +28,7 @@ const laUocTinh = (d: Dong) => !d.mon || d.mon.laUocTinh
 const buaMacDinh = (ngay: Ngay): Bua => (ngay === homNay() ? buaTheoGio(new Date().getHours()) : 'trua')
 
 // Ô "Mình đã ăn gì?": gõ một câu, app tách món, tra danh sách trước, phần không có thì nhờ AI ước tính.
-export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void }) {
+export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void; nhung?: boolean }) {
   const [cau, setCau] = useState('')
   const [ds, setDs] = useState<Dong[] | null>(null)
   const [bua, setBua] = useState<Bua>(() => buaMacDinh(props.ngay))
@@ -163,9 +163,9 @@ export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void }) {
   const coMonMoi = !!ds && ds.some((d) => !d.mon)
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm lg:p-5">
+    <section className={`flex flex-col gap-3 ${props.nhung ? '' : 'rounded-2xl bg-white p-4 shadow-sm lg:p-5'}`}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-bold">{t.tieuDe}</h2>
+        <h2 className={props.nhung ? 'text-sm font-semibold text-muted' : 'font-bold'}>{props.nhung ? t.goTen : t.tieuDe}</h2>
         <button
           type="button"
           onClick={() => setMeo((m) => !m)}

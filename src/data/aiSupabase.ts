@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { kiemTraBoLocAI, type BoLocAI } from '../lib/goiYLoc'
+import { kiemTraCongThucAI } from '../lib/timCongThuc'
 import { kiemTraKetQuaScan } from '../lib/scanFood'
 import { kiemTraKetQuaKho, type KetQuaKhoAI } from '../lib/scanKho'
 import { kiemTraKetQuaMenu } from '../lib/scanMenu'
@@ -289,6 +290,26 @@ export function taoAISupabase(client: SupabaseClient): AI {
         }
       } catch {
         return { ok: false, thongBao: 'Mất kết nối, thử lại sau hoặc chọn món bằng tay.' }
+      }
+    },
+
+    async timCongThuc(v) {
+      try {
+        const res = await goiHam(
+          'tim-cong-thuc',
+          {
+            cau: v.cau,
+            kho_dang_co: v.khoDangCo,
+            nguyen_lieu_bang: v.bangMon.filter((m) => m.loai === 'nguyen_lieu').map((m) => m.ten),
+            che_do_an: v.cheDoAn,
+          },
+          'Chưa tìm được công thức, thử lại sau.',
+        )
+        if (!res.ok) return res
+        const kq = kiemTraCongThucAI(res.duLieu, v.bangMon)
+        return kq ? { ok: true, duLieu: kq } : { ok: false, thongBao: 'AI trả lời chưa đúng, thử gõ khác đi.' }
+      } catch {
+        return { ok: false, thongBao: 'Mất kết nối, thử lại sau.' }
       }
     },
 

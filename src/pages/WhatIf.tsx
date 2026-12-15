@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { EstimateNote } from '../components/EstimateNote'
+import { TieuDeTrang } from '../components/TieuDeTrang'
 import { ai, kho } from '../data'
 import { boDau } from '../data/ngay'
 import { vi } from '../i18n/vi'
@@ -29,7 +30,6 @@ export function WhatIf() {
   const [cau, setCau] = useState('')
   const [dangHoi, setDangHoi] = useState(false)
   const [baoAI, setBaoAI] = useState('')
-  const [meo, setMeo] = useState(false)
 
   useEffect(() => {
     kho
@@ -86,31 +86,10 @@ export function WhatIf() {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold lg:text-3xl">{t.title}</h1>
-          <p className="mt-1 text-sm text-muted">{t.subtitle}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setMeo((m) => !m)}
-          aria-expanded={meo}
-          aria-label={t.meo}
-          title={t.meo}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-white"
-        >
-          💡
-        </button>
-      </div>
-      {meo && (
-        <ul className="list-disc rounded-xl bg-white px-6 py-3 text-sm lg:max-w-3xl">
-          {t.meoNoiDung.map((m) => (
-            <li key={m}>{m}</li>
-          ))}
-        </ul>
-      )}
+      <TieuDeTrang ten={t.tieuDe} meo={[t.subtitle, ...t.meoNoiDung]} />
 
-      <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm lg:max-w-3xl lg:p-6">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <section className="flex min-w-0 flex-col gap-4 rounded-[18px] bg-white p-3.5 shadow-sm lg:p-5">
         <form onSubmit={hoiAI} className="flex gap-2">
           <input
             type="text"
@@ -188,9 +167,9 @@ export function WhatIf() {
         </label>
       </section>
 
-      {kq && (
-        <section className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm lg:max-w-3xl lg:p-6">
-          <h2 className="text-lg font-bold">{t.ketQua}</h2>
+      {kq ? (
+        <section className="flex flex-col gap-3 rounded-[18px] bg-white p-3.5 shadow-sm lg:sticky lg:top-6" aria-live="polite">
+          <h2 className="text-[13px] font-bold">{t.truocSau}</h2>
           <div className="grid grid-cols-3 gap-3 text-center">
             <So nhan={t.moiLan} gt={`${coDau(kq.moiLan)} kcal`} />
             <So nhan={t.moiTuan} gt={`${coDau(kq.moiTuan)} kcal`} />
@@ -207,7 +186,13 @@ export function WhatIf() {
           <BieuDo diem={diem} tenCu={cu.ten.trim()} tenMoi={boHan ? t.boHan : moi.ten.trim() || t.monMoi} />
           <p className="text-xs text-muted">{t.moPhong}</p>
         </section>
+      ) : (
+        <section className="flex flex-col gap-2 rounded-[18px] bg-white p-3.5 shadow-sm" aria-live="polite">
+          <h2 className="text-[13px] font-bold">{t.truocSau}</h2>
+          <p className="text-sm text-muted">{t.chuaCoKq}</p>
+        </section>
       )}
+      </div>
 
       <EstimateNote />
     </>
