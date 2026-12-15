@@ -9,7 +9,8 @@ import { vi } from '../i18n/vi'
 import { lapDanhSachDiCho } from '../lib/diCho'
 import { khopPhongCach, khopTim, locTuKhoa, type BoLocAI, type PhongCach } from '../lib/goiYLoc'
 import { buaTheoGio, type Bua, type CachAn } from '../lib/goiYMon'
-import { tapCoSan, trangThaiCongThuc } from '../lib/kho'
+import { trangThaiCongThuc } from '../lib/kho'
+import { tapLuonCo } from '../lib/thietBi'
 import { chonMon, type GoiY, type LocDinhDuong, type TieuChiSapXep } from '../lib/mealPicker'
 import { docBoLoc } from '../lib/troLy'
 import { tongDinhDuong } from '../lib/nhatKy'
@@ -70,7 +71,7 @@ export function GoiYMon() {
   }, [ngay, lanTai])
 
   const mucTieuNgay = dl?.hoSo ? tinhMucTieu(dl.hoSo).mucTieu : mucTieuTam
-  const coSan = useMemo(() => tapCoSan(dl?.mon ?? []), [dl])
+  const coSan = useMemo(() => tapLuonCo(dl?.mon ?? []), [dl])
   const tenMon = useMemo(() => new Map((dl?.mon ?? []).map((m) => [m.id, m.ten])), [dl])
   const monTheoId = useMemo(() => new Map((dl?.mon ?? []).map((m) => [m.id, m])), [dl])
   const ds = dl
@@ -134,6 +135,9 @@ export function GoiYMon() {
       <div>
         <h1 className="text-2xl font-bold lg:text-3xl">{t.title}</h1>
         <p className="mt-1 text-sm text-muted">{t.subtitle}</p>
+        <Link to="/tro-ly" className="mt-1 inline-block text-sm font-semibold text-brand hover:underline">
+          {t.nganLoc}
+        </Link>
       </div>
       <Link
         to="/len-mon"

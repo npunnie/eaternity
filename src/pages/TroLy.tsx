@@ -6,7 +6,7 @@ import { homNay, kho } from '../data'
 import { anMon, nauCongThuc } from '../data/hanhDong'
 import { goiTroLy, tomTatTraLoi, troLyLaGia } from '../data/troLy'
 import { vi } from '../i18n/vi'
-import { tapCoSan } from '../lib/kho'
+import { tapLuonCo } from '../lib/thietBi'
 import { tongDinhDuong } from '../lib/nhatKy'
 import { tinhMucTieu } from '../lib/nutrition'
 import {
@@ -76,7 +76,7 @@ export function TroLy() {
       monAn: dl.mon,
       congThuc: dl.congThuc,
       lo: dl.lo,
-      coSan: tapCoSan(dl.mon),
+      coSan: tapLuonCo(dl.mon),
       mucTieuNgay: dl.hoSo ? tinhMucTieu(dl.hoSo).mucTieu : mucTieuTam,
       daAn: tongDinhDuong(dl.nk),
       monDaAn: dl.nk.map((n) => ({ bua: n.bua, ten: n.mon.ten })),
@@ -173,6 +173,22 @@ export function TroLy() {
           <h1 className="text-2xl font-bold lg:text-3xl">{t.title}</h1>
           {troLyLaGia && <p className="mt-1 text-xs font-semibold text-amber-700">{t.gia}</p>}
         </div>
+        <div className="flex shrink-0 items-center gap-2">
+        {dong.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setDong([])
+              setCau('')
+              setGuiLai('')
+              cauGoc.current = ''
+            }}
+            disabled={dangGui}
+            className="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold hover:bg-cream disabled:opacity-50"
+          >
+            {t.batDauLai}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setMeo((x) => !x)}
@@ -183,6 +199,7 @@ export function TroLy() {
         >
           💡
         </button>
+        </div>
       </div>
       {meo && (
         <ul className="list-disc rounded-xl bg-white px-6 py-3 text-sm lg:max-w-3xl">

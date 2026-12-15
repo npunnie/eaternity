@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ChonAnh } from '../components/ChonAnh'
 import { ai, homNay, kho, type CheDoQuetKho } from '../data'
 import { vi } from '../i18n/vi'
@@ -15,7 +15,11 @@ let soDong = 0
 
 export function NhapKhoAnh() {
   const ngay = homNay()
-  const [cheDo, setCheDo] = useState<CheDoQuetKho>('hoa_don')
+  const [thamSo] = useSearchParams()
+  const [cheDo, setCheDo] = useState<CheDoQuetKho>(() => {
+    const c = thamSo.get('che_do')
+    return c === 'anh_do_moi' || c === 'kiem_ke' ? c : 'hoa_don'
+  })
   const [anh, setAnh] = useState<Blob | null>(null)
   const [dangDoc, setDangDoc] = useState(false)
   const [dangLuu, setDangLuu] = useState(false)

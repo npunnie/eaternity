@@ -2,6 +2,7 @@
 // Chỉ gọi giao diện Kho, nên chạy được cả với Kho tạm lẫn Supabase.
 
 import { truKho } from '../lib/kho'
+import { ghiLangPhi, sapHetHan } from '../lib/thietBi'
 import type { Bua, CongThuc, Ngay } from '../types'
 import type { Kho } from './kho'
 
@@ -17,7 +18,13 @@ export function anMon(kho: Kho, monId: string, ngay: Ngay, bua: Bua) {
 export async function nauCongThuc(kho: Kho, ct: CongThuc, ngay: Ngay, bua: Bua): Promise<boolean> {
   const lo = await kho.danhSachLo()
   const sau = new Map(truKho(lo, ct.nguyenLieu, ngay).lo.map((l) => [l.id, l.soLuong]))
-  for (const l of lo) if (sau.get(l.id) !== l.soLuong) await kho.suaLo(l.id, { soLuong: sau.get(l.id) ?? 0 })
+  let dungKip = 0
+  for (const l of lo) {
+    if (sau.get(l.id) === l.soLuong) continue
+    if (sapHetHan(l, ngay)) dungKip++
+    await kho.suaLo(l.id, { soLuong: sau.get(l.id) ?? 0 })
+  }
+  if (dungKip) ghiLangPhi('dungKip', dungKip)
   if (!ct.monId) return false
   await anMon(kho, ct.monId, ngay, bua)
   return true

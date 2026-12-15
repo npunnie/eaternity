@@ -5,7 +5,8 @@ import { homNay, kho } from '../data'
 import { anMon, nauCongThuc } from '../data/hanhDong'
 import { vi } from '../i18n/vi'
 import { buaTheoGio } from '../lib/goiYMon'
-import { tapCoSan, trangThaiCongThuc } from '../lib/kho'
+import { trangThaiCongThuc } from '../lib/kho'
+import { tapLuonCo } from '../lib/thietBi'
 import { congNgay } from '../lib/nhatKy'
 import type { Bua, CongThuc, LoKho, MonAn, MucThucDon } from '../types'
 
@@ -41,7 +42,7 @@ export function LenMon() {
 
   const monTheoId = useMemo(() => new Map((dl?.mon ?? []).map((m) => [m.id, m])), [dl])
   const ctTheoId = useMemo(() => new Map((dl?.congThuc ?? []).map((c) => [c.id, c])), [dl])
-  const coSan = useMemo(() => tapCoSan(dl?.mon ?? []), [dl])
+  const coSan = useMemo(() => tapLuonCo(dl?.mon ?? []), [dl])
   const ngayChon = ngayLen === 'hom_nay' ? ngay : congNgay(ngay, 1)
 
   const lam = async (viec: () => Promise<string>) => {
