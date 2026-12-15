@@ -79,15 +79,21 @@ export function NhapKhoAnh() {
     if (!hopLe) return
     setDangLuu(true)
     setLoi('')
+    let daNhapLan = 0
     try {
-      for (const d of chon)
+      for (const d of chon) {
         await kho.themLo({ monId: d.monId, soLuong: docSoLuong(d.soLuong)!, ngayNhap: ngay, hanDung: d.hanDung, nguonNhap: cheDo })
-      setDaNhap(chon.length)
+        // Bỏ dòng đã nhập: lỗi giữa chừng rồi bấm lại thì không nhập trùng.
+        setDs((x) => x && x.filter((y) => y !== d))
+        daNhapLan++
+      }
+      setDaNhap(daNhapLan)
       setDs(null)
       setKhongKhop([])
       setAnh(null)
     } catch {
       setLoi(vi.pages.goiYMon.loiGhi)
+      setDaNhap(daNhapLan)
     } finally {
       setDangLuu(false)
     }

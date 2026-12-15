@@ -307,6 +307,18 @@ export function taoKhoSupabase(client: SupabaseClient): Kho {
 
     async luuMonUocTinh(mon) {
       const userId = await damBaoDangNhap()
+      // Bấm lại sau lỗi hoặc bấm 2 lần: món cùng tên, cùng kcal đã lưu thì dùng lại, không tạo món trùng.
+      const { data: cu, error: loiCu } = await client
+        .from('user_foods')
+        .select(COT_USER_FOODS)
+        .eq('user_id', userId)
+        .eq('ten_mon', mon.ten)
+        .eq('loai', mon.loai)
+        .eq('kcal', mon.kcal)
+        .limit(1)
+        .maybeSingle()
+      if (loiCu) throw loiCu
+      if (cu) return sangMonAn(cu as MonAnDong, true)
       const { data, error } = await client
         .from('user_foods')
         .insert({

@@ -136,6 +136,7 @@ function taoClientGia(duLieuBanDau: Partial<BangGia> = {}, userId = 'user-1') {
         orderAsc = opts?.ascending ?? true
         return builder
       },
+      limit: () => builder, // chỉ dùng trước maybeSingle, maybeSingle đã lấy dòng đầu
       single: () => {
         expectSingle = 'single'
         return builder
@@ -267,6 +268,32 @@ describe('taoKhoSupabase', () => {
 
     const tim = await kho.timMon('banh trang')
     expect(tim.map((m) => m.ten)).toEqual(['Bánh tráng trộn'])
+  })
+
+  it('lưu lại món ước tính cùng tên, cùng kcal thì dùng lại món cũ; khác kcal thì tạo món mới', async () => {
+    const { client, bang } = taoClientGia()
+    const kho = taoKhoSupabase(client)
+    const mon = {
+      ten: 'Bánh tráng trộn',
+      loai: 'mon_an' as const,
+      khauPhan: '1 bịch',
+      khauPhanG: null,
+      kcal: 320,
+      proteinG: 8,
+      carbG: 45,
+      fatG: 12,
+      khuVuc: 'an_ngoai' as const,
+      nguyenLieu: [],
+      nhan: [],
+      nguon: 'AI ước tính',
+    }
+    const a = await kho.luuMonUocTinh(mon)
+    const b = await kho.luuMonUocTinh(mon)
+    expect(b.id).toBe(a.id)
+    expect(bang.user_foods).toHaveLength(1)
+    const c = await kho.luuMonUocTinh({ ...mon, kcal: 400 })
+    expect(c.id).not.toBe(a.id)
+    expect(bang.user_foods).toHaveLength(2)
   })
 
   it('đọc ghi nhật ký ăn kèm thông tin món và nhật ký nước theo ngày giờ máy', async () => {

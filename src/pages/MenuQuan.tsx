@@ -36,6 +36,7 @@ export function MenuQuan() {
   const [docDuoc, setDocDuoc] = useState<MonMenuAI[] | null>(null)
   const [loi, setLoi] = useState('')
   const [bao, setBao] = useState('')
+  const [dangGhi, setDangGhi] = useState(false)
   const [dl, setDl] = useState<DuLieu | null>(null)
   const [lanTai, setLanTai] = useState(0)
 
@@ -68,6 +69,7 @@ export function MenuQuan() {
 
   async function an(m: MonMenuXep) {
     setLoi('')
+    setDangGhi(true)
     try {
       if (m.mon) await anMon(kho, m.mon.id, ngay, bua)
       else {
@@ -88,6 +90,8 @@ export function MenuQuan() {
       setLanTai((n) => n + 1)
     } catch {
       setLoi(vi.pages.goiYMon.loiGhi)
+    } finally {
+      setDangGhi(false)
     }
   }
 
@@ -172,7 +176,8 @@ export function MenuQuan() {
               <button
                 type="button"
                 onClick={() => an(m)}
-                className="shrink-0 rounded-xl border border-brand px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft"
+                disabled={dangGhi}
+                className="shrink-0 rounded-xl border border-brand px-3 py-2 text-sm font-semibold text-brand hover:bg-brand-soft disabled:opacity-60"
               >
                 {t.an}
               </button>

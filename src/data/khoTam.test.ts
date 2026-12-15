@@ -53,6 +53,14 @@ describe('món', () => {
     expect(moi.laUocTinh).toBe(true)
     expect((await kho.timMon('banh trang')).map((m) => m.id)).toEqual([moi.id])
   })
+  it('lưu lại món ước tính cùng tên, cùng kcal thì dùng lại, không tạo món trùng', async () => {
+    const kho = taoKho()
+    const { id: _id, laUocTinh: _l, ...goc } = monMau[0]
+    const a = await kho.luuMonUocTinh({ ...goc, ten: 'Bánh tráng trộn' })
+    const b = await kho.luuMonUocTinh({ ...goc, ten: 'Bánh tráng trộn' })
+    expect(b.id).toBe(a.id)
+    expect((await kho.timMon('banh trang')).length).toBe(1)
+  })
 })
 
 describe('nhật ký ăn', () => {

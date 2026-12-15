@@ -84,8 +84,12 @@ export function taoKhoTam({
       return tatCaMon().filter((m) => boDau(m.ten).includes(k))
     },
     async luuMonUocTinh(m) {
+      const ds = doc<MonAn>(KHOA.monUocTinh)
+      // Cùng tên, cùng kcal đã lưu thì dùng lại (giống khoSupabase).
+      const cu = ds.find((x) => x.ten === m.ten && x.loai === m.loai && x.kcal === m.kcal)
+      if (cu) return cu
       const moi: MonAn = { ...m, id: taoId(), laUocTinh: true }
-      ghi(KHOA.monUocTinh, [...doc<MonAn>(KHOA.monUocTinh), moi])
+      ghi(KHOA.monUocTinh, [...ds, moi])
       return moi
     },
 

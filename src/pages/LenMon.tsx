@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { EstimateNote } from '../components/EstimateNote'
 import { homNay, kho } from '../data'
 import { anMon, nauCongThuc } from '../data/hanhDong'
+import { boDau } from '../data/ngay'
 import { vi } from '../i18n/vi'
 import { buaTheoGio } from '../lib/goiYMon'
 import { tapCoSan, trangThaiCongThuc } from '../lib/kho'
@@ -62,11 +63,11 @@ export function LenMon() {
   const dsCongThuc = (dl?.congThuc ?? [])
     .filter((c) => loaiDam === 'tat_ca' || c.loaiDam === loaiDam)
     .filter((c) => phut === 'tat_ca' || c.soPhut <= Number(phut))
-    .map((c) => ({ c, tt: trangThaiCongThuc(c, dl!.lo, coSan, ngay) }))
+    .map((c) => ({ c, tt: trangThaiCongThuc(c, dl!.lo, coSan, ngayChon) }))
     .sort((a, b) => a.tt.thieu.length - b.tt.thieu.length || b.tt.cuuDo - a.tt.cuuDo)
-  const tuKhoa = tim.trim().toLowerCase()
+  const tuKhoa = boDau(tim)
   const dsAnNgoai = (dl?.mon ?? []).filter(
-    (m) => m.loai === 'mon_an' && m.khuVuc === 'an_ngoai' && m.ten.toLowerCase().includes(tuKhoa),
+    (m) => m.loai === 'mon_an' && m.khuVuc === 'an_ngoai' && boDau(m.ten).includes(tuKhoa),
   )
   const sapToi = (dl?.thucDon ?? []).filter((m) => m.ngay >= ngay)
 

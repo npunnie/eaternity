@@ -116,6 +116,7 @@ export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void }) {
     if (!ds || !hopLe) return
     setDangLuu(true)
     setLoi('')
+    let daGhi = 0
     try {
       for (const d of ds) {
         const mon = await luuMon(d)
@@ -126,12 +127,16 @@ export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void }) {
           soKhauPhan: docSoLuong(d.soLuong)!,
           cachNhap: laUocTinh(d) ? 'uoc_tinh' : 'tay',
         })
+        // Bỏ dòng đã ghi: lỗi giữa chừng rồi bấm lại thì không ghi trùng.
+        setDs((x) => x && x.filter((y) => y.key !== d.key))
+        daGhi++
       }
       setDs(null)
       setCau('')
       props.onDaLuu()
     } catch {
       setLoi(tMon.loiGhi)
+      if (daGhi) props.onDaLuu()
     } finally {
       setDangLuu(false)
     }

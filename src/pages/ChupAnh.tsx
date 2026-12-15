@@ -58,7 +58,12 @@ export function ChupAnh() {
     setTt({ buoc: 'dangNhan' })
     const kq = await ai.nhanDienMon(anh.blob)
     if (!kq.ok) return setTt({ buoc: 'loi', thongBao: kq.thongBao })
-    const tatCa = await kho.danhSachMon()
+    let tatCa: MonAn[]
+    try {
+      tatCa = await kho.danhSachMon()
+    } catch {
+      return setTt({ buoc: 'loi', thongBao: vi.pages.goiYMon.loiTai })
+    }
     const ds = kq.duLieu.map((d) => ({ ...d, mon: tatCa.find((m) => m.id === d.monId) ?? null }))
     setChon(0)
     setSoKhauPhan(1)
