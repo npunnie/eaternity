@@ -32,9 +32,11 @@ export function lapDanhSachDiCho(
   const canMua = new Map<string, DongDiCho>()
   const thieuTheoMon: Record<string, NguyenLieuCongThuc[]> = {}
 
+  // Món đã lên bằng công thức ✦ AI (lưu trên máy) có monId, không có congThucId: tìm theo monId.
+  const aiTheoMon = new Map([...congThuc.values()].filter((c) => c.nguon === 'ai' && c.monId).map((c) => [c.monId!, c]))
   const xep = [...thucDon].sort((a, b) => a.ngay.localeCompare(b.ngay) || thuTu[a.bua] - thuTu[b.bua])
   for (const muc of xep) {
-    const ct = muc.congThucId ? congThuc.get(muc.congThucId) : undefined
+    const ct = muc.congThucId ? congThuc.get(muc.congThucId) : muc.monId ? aiTheoMon.get(muc.monId) : undefined
     if (!ct) continue
     const thieu: NguyenLieuCongThuc[] = []
     for (const { monId, luong } of ct.nguyenLieu) {

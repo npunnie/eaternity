@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { homNay, kho } from '../data'
 import { vi } from '../i18n/vi'
 import { lapDanhSachDiCho } from '../lib/diCho'
@@ -7,7 +7,7 @@ import { dinhLuong } from '../lib/dinhLuong'
 import { hanDungMacDinh, nhomHan, soNgayGiua, trangThaiCongThuc, xepTheoHan, type NhomHan } from '../lib/kho'
 import { congNgay } from '../lib/nhatKy'
 import { boDau } from '../data/ngay'
-import { docLangPhi, doiLuonCo, ghiLangPhi, sapHetHan, tapCoSanMacDinh, tapLuonCo } from '../lib/thietBi'
+import { docLangPhi, doiLuonCo, ghiLangPhi, sapHetHan, tapCoSanMacDinh, tapLuonCo, docCongThucAI } from '../lib/thietBi'
 import type { CongThuc, LoKho, MonAn, MucThucDon } from '../types'
 
 // Bố cục theo bản demo v2: 2 cột trên máy tính (trái: cảnh báo, nhập kho, danh sách, Luôn có;
@@ -35,7 +35,8 @@ const donVi = (m: MonAn | undefined) => m?.khauPhan.replace(/^1\s+/, '') ?? ''
 
 export function Kho() {
   const ngay = homNay()
-  const [tab, setTab] = useState<'co' | 'mua'>('co')
+  const [thamSo] = useSearchParams()
+  const [tab, setTab] = useState<'co' | 'mua'>(() => (thamSo.get('tab') === 'mua' ? 'mua' : 'co'))
   const [dl, setDl] = useState<DuLieu | null>(null)
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0)
@@ -45,7 +46,7 @@ export function Kho() {
   useEffect(() => {
     let huy = false
     Promise.all([kho.danhSachMon(), kho.danhSachLo(), kho.danhSachCongThuc(), kho.thucDon()])
-      .then(([mon, lo, congThuc, thucDon]) => !huy && (setDl({ mon, lo, congThuc, thucDon }), setLoi('')))
+      .then(([mon, lo, congThuc, thucDon]) => !huy && (setDl({ mon, lo, congThuc: [...congThuc, ...docCongThucAI()], thucDon }), setLoi('')))
       .catch(() => !huy && setLoi(t.loiTai))
     return () => {
       huy = true

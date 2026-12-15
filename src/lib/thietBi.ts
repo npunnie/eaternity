@@ -4,7 +4,7 @@
 // - Nhắc đồ sắp hết hạn: bật/tắt, giờ nhắc, báo trước mấy ngày, ngày đã nhắc gần nhất.
 // Đổi trình duyệt hoặc xóa dữ liệu trình duyệt thì mất, giống chế độ ẩn danh.
 
-import type { LoKho, MonAn, Ngay } from '../types'
+import type { CongThuc, LoKho, MonAn, Ngay } from '../types'
 import { soNgayGiua, tapCoSan } from './kho'
 
 export type NoiLuuThietBi = Pick<Storage, 'getItem' | 'setItem'>
@@ -13,6 +13,7 @@ const KHOA = {
   luonCo: 'eaternity.luonCo',
   langPhi: 'eaternity.langPhi',
   nhac: 'eaternity.nhac',
+  congThucAI: 'eaternity.congThucAI',
 } as const
 
 const noiMacDinh = (): NoiLuuThietBi | null => {
@@ -119,3 +120,20 @@ export const denGioNhac = (c: CaiDatNhac, ngay: Ngay, gioHienTai: number) =>
 
 /** Đồ "luôn có" mặc định theo bảng món (nhom = co_san), trước khi người dùng thêm, bỏ. */
 export const tapCoSanMacDinh = tapCoSan
+
+// ---------- ✦ Công thức AI đã lên món (bảng recipes chỉ ghi từ server, nên lưu trên máy) ----------
+
+/** Lưu công thức AI đã thêm vào thực đơn (tối đa 30, mới nhất trước) để Lên món, Đi chợ biết nguyên liệu. */
+export function luuCongThucAI(ct: CongThuc, noi = noiMacDinh()) {
+  const ds = docCongThucAI(noi).filter((c) => c.id !== ct.id)
+  ghi(KHOA.congThucAI, [ct, ...ds].slice(0, 30), noi)
+}
+
+export function docCongThucAI(noi = noiMacDinh()): CongThuc[] {
+  try {
+    const ds: unknown = JSON.parse(noi?.getItem(KHOA.congThucAI) ?? '[]')
+    return Array.isArray(ds) ? (ds as CongThuc[]) : []
+  } catch {
+    return []
+  }
+}

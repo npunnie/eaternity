@@ -255,19 +255,7 @@ export function taoBoiCanh(v0: DauVaoBoiCanh): BoiCanh {
     .filter((l) => l.ten && l.con_ngay >= 0 && l.con_ngay <= 3)
     .sort((a, b) => a.con_ngay - b.con_ngay)
     .slice(0, 8)
-  // Đồ đang có kèm lượng ("Trứng gà: 3 quả (150 g)"), để AI ghi định lượng không vượt Kho.
-  const monTheoId = new Map(v.monAn.map((m) => [m.id, m]))
-  const khoDangCo = [
-    ...new Set(
-      [...v.lo]
-        .filter((l) => l.soLuong > 0 && soNgayGiua(v.ngay, l.hanDung) >= 0)
-        .sort((a, b) => a.hanDung.localeCompare(b.hanDung))
-        .map((l) => l.monId),
-    ),
-  ]
-    .filter((id) => tenMon.has(id))
-    .map((id) => `${tenMon.get(id)}: ${dinhLuong(luongDangCo(v.lo, id, v.ngay), monTheoId.get(id))}`)
-    .slice(0, 20)
+  const khoDangCo = khoDangCoChu(v.lo, v.monAn, v.ngay)
   const h = v.hoSo
   return {
     ngay: v.ngay,
@@ -454,6 +442,22 @@ function khopTen(ten: string, bangMon: readonly MonAn[]): MonAn | null {
       tot = m
   }
   return tot
+}
+
+/** Đồ đang có trong Kho (còn hạn) kèm lượng dễ đo, hạn gần trước, tối đa 20: "Trứng gà: 4 quả (200 g)". */
+export function khoDangCoChu(lo: readonly LoKho[], monAn: readonly MonAn[], ngay: Ngay): string[] {
+  const theoId = new Map(monAn.map((m) => [m.id, m]))
+  return [
+    ...new Set(
+      [...lo]
+        .filter((l) => l.soLuong > 0 && soNgayGiua(ngay, l.hanDung) >= 0)
+        .sort((a, b) => a.hanDung.localeCompare(b.hanDung))
+        .map((l) => l.monId),
+    ),
+  ]
+    .filter((id) => theoId.has(id))
+    .map((id) => `${theoId.get(id)!.ten}: ${dinhLuong(luongDangCo(lo, id, ngay), theoId.get(id))}`)
+    .slice(0, 20)
 }
 
 /** Câu nói về hôm nay ("trưa nay", "hôm nay"): thôi lên kế hoạch ngày mai. */

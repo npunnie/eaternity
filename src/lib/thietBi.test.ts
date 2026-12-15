@@ -52,3 +52,17 @@ describe('Nhắc đồ sắp hết hạn', () => {
     expect(loCanNhac(ds, '2026-12-15', 1).map((l) => l.id)).toEqual(['a', 'b'])
   })
 })
+
+describe('docCongThucAI', () => {
+  it('đọc lại đúng mảng đã lưu, dữ liệu hỏng thì trả []', async () => {
+    const { luuCongThucAI, docCongThucAI } = await import('./thietBi')
+    const m = new Map<string, string>()
+    const noi = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }
+    const ct = { id: 'ai:1', ten: 'A', monId: '1', loaiDam: 'ai', soPhut: 10, cacBuoc: [], nguon: 'ai', kcal: 1, proteinG: 1, carbG: 1, fatG: 1, nguyenLieu: [] }
+    luuCongThucAI(ct as never, noi)
+    expect(Array.isArray(docCongThucAI(noi))).toBe(true)
+    expect(docCongThucAI(noi)[0].id).toBe('ai:1')
+    m.set('eaternity.congThucAI', '{"x":1}')
+    expect(docCongThucAI(noi)).toEqual([])
+  })
+})
