@@ -54,9 +54,9 @@ Bộ thử: [bo-thu.json](bo-thu.json). Số trong `vi-du.json` chỉ để minh
 | Phần | Cách đo | Kết quả |
 |---|---|---|
 | 20 câu nhiều phần | Tách câu do app làm, test tự động `src/lib/uocTinhBoThu.test.ts` | 20/20 câu tách đúng (9/12) |
-| 20 tên món lạ | Gửi qua app trên link web; so kcal với số tra được (Bảng thành phần thực phẩm Việt Nam hoặc USDA FoodData Central), ghi nguồn | Chưa đo, chờ hàm của B chạy |
+| 20 tên món lạ | Gửi qua app trên link web; so kcal với số tra được (Bảng thành phần thực phẩm Việt Nam hoặc USDA FoodData Central), ghi nguồn | **Prompt v1** (14/12, đo của Ray), link web, mỗi món 1 lần: AI hiểu cả 20 món. So được 16 món (4 món không tra được số cho đúng đơn vị: cơm lam, nem nướng 1 xiên, ốc len xào dừa, trà chanh có đường). Trung vị lệch 13%; 5 món lệch quá 25%: bánh căn −57%, bánh khọt −63%, bò bía −28% (AI thấp, món nhỏ tính theo cái/cuốn), bánh canh cua +37%, bánh hỏi heo quay +78% (AI cao). Số tra được và nguồn ghi ở `kcal_tra_duoc`, `nguon` trong bo-thu.json; phần lớn là bài sức khỏe (Long Châu, FPT Shop, FatSecret), chưa phải bảng thành phần chuẩn |
 | 10 câu What-if | So `mon_cu`, `mon_moi`, `so_lan_moi_tuan` với `mong_doi`; câu cuối phải ra `khong_hieu` | 9/10 khớp đúng chữ (13/12, link web, mỗi câu 1 lần). Câu "nếu không ăn khuya mì gói nữa..." ra `mon_cu` "Mì gói ăn khuya": đúng nghĩa, khác chữ. Câu cuối ra `khong_hieu` |
 
-**v2 (14/12):** sửa theo kết quả đo v1 ở PR #71: món nhỏ tính theo cái, cuốn bị thấp (bánh căn, bánh khọt, bò bía), món tô, dĩa bị cao (bánh canh cua, bánh hỏi heo quay). Thêm 2 quy tắc: ước gam 1 cái trước rồi mới tính; tô, dĩa là suất 1 người ở quán bình dân. Cần đo lại 20 món lạ với v2.
+**v2 (14/12):** sửa theo kết quả đo v1 ở PR #71: món nhỏ tính theo cái, cuốn bị thấp (bánh căn, bánh khọt, bò bía), món tô, dĩa bị cao (bánh canh cua, bánh hỏi heo quay). Thêm 2 quy tắc: ước gam 1 cái trước rồi mới tính; tô, dĩa là suất 1 người ở quán bình dân. Cần đo lại 20 món lạ với v2: dùng lại `kcal_tra_duoc` trong bo-thu.json, chỉ gửi lại 20 món và ghi số AI mới. Pitch dùng số v2 nếu đã đo; chưa đo thì nói rõ là số của v1.
 
 Chỉ số: tỉ lệ câu What-if tách đúng cả 3 trường; với món lạ, trung vị % lệch kcal và số món lệch quá 25%.
