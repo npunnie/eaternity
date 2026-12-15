@@ -3,9 +3,12 @@ import { Link } from 'react-router'
 import { EstimateNote } from '../components/EstimateNote'
 import { homNay, kho } from '../data'
 import { anMon, nauCongThuc } from '../data/hanhDong'
+import { BangNguyenLieu } from '../components/BangNguyenLieu'
 import { vi } from '../i18n/vi'
+import { baoDaGhiDong } from '../lib/suKien'
 import { buaTheoGio } from '../lib/goiYMon'
-import { tapCoSan, trangThaiCongThuc } from '../lib/kho'
+import { trangThaiCongThuc } from '../lib/kho'
+import { tapLuonCo } from '../lib/thietBi'
 import { congNgay } from '../lib/nhatKy'
 import type { Bua, CongThuc, LoKho, MonAn, MucThucDon } from '../types'
 
@@ -41,7 +44,7 @@ export function LenMon() {
 
   const monTheoId = useMemo(() => new Map((dl?.mon ?? []).map((m) => [m.id, m])), [dl])
   const ctTheoId = useMemo(() => new Map((dl?.congThuc ?? []).map((c) => [c.id, c])), [dl])
-  const coSan = useMemo(() => tapCoSan(dl?.mon ?? []), [dl])
+  const coSan = useMemo(() => tapLuonCo(dl?.mon ?? []), [dl])
   const ngayChon = ngayLen === 'hom_nay' ? ngay : congNgay(ngay, 1)
 
   const lam = async (viec: () => Promise<string>) => {
@@ -216,6 +219,23 @@ export function LenMon() {
                       <p className="text-xs text-muted">
                         {homNayLa ? t.homNay : t.ngayMai}, {tenBua[m.bua].ten.toLowerCase()}
                       </p>
+                      {ct && dl && (
+                        <details className="mt-1">
+                          <summary className="cursor-pointer text-xs font-semibold">
+                            {vi.pages.troLy.xemNguyenLieu}
+                          </summary>
+                          <div className="mt-1">
+                            <BangNguyenLieu
+                              nho
+                              nguyenLieu={ct.nguyenLieu}
+                              monTheoId={monTheoId}
+                              lo={dl.lo}
+                              coSan={coSan}
+                              ngay={m.ngay}
+                            />
+                          </div>
+                        </details>
+                      )}
                     </div>
                     {homNayLa && (
                       <button
@@ -227,7 +247,8 @@ export function LenMon() {
                               await kho.xoaThucDon(m.id)
                               return daGhi ? t.daNau(ten) : vi.pages.goiYMon.daNauChuaGhi(ten)
                             }
-                            await anMon(kho, m.monId!, ngay, m.bua)
+                            const d = await anMon(kho, m.monId!, ngay, m.bua)
+                            baoDaGhiDong(vi.khung.daGhi(ten), [d.id], (id) => kho.xoaNhatKy(id))
                             await kho.xoaThucDon(m.id)
                             return t.daAn(ten)
                           })

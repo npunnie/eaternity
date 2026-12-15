@@ -7,6 +7,7 @@ import { Modal } from '../components/Modal'
 import { TheCalo7Ngay } from '../components/TheCalo7Ngay'
 import { homNay, kho, luuTrenTrinhDuyet } from '../data'
 import { vi } from '../i18n/vi'
+import { baoDaGhiDong, useNhatKyDoi } from '../lib/suKien'
 import {
   chiaTheoBua,
   congNgay,
@@ -27,6 +28,7 @@ export function NhatKy() {
   const [ds, setDs] = useState<NhatKyCoMon[] | null>(null)
   const [loi, setLoi] = useState('')
   const [lanTai, setLanTai] = useState(0) // tăng lên để đọc lại sau khi thêm/xóa
+  const doiNgoai = useNhatKyDoi() // ghi hoặc hoàn tác ở chỗ khác
   const [themVao, setThemVao] = useState<Bua | null>(null)
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function NhatKy() {
     return () => {
       huy = true
     }
-  }, [ngay, lanTai])
+  }, [ngay, lanTai, doiNgoai])
 
   const hom = homNay()
   const doiNgay = (soNgay: number) => {
@@ -221,7 +223,8 @@ function HopThemMon(props: { bua: Bua | null; ngay: Ngay; onDong: () => void; on
     if (!mon || !props.bua) return
     setDangLuu(true)
     try {
-      await kho.themNhatKy({ ngay: props.ngay, bua: props.bua, monId: mon.id, soKhauPhan, cachNhap: 'tay' })
+      const d = await kho.themNhatKy({ ngay: props.ngay, bua: props.bua, monId: mon.id, soKhauPhan, cachNhap: 'tay' })
+      baoDaGhiDong(vi.khung.daGhi(mon.ten), [d.id], (id) => kho.xoaNhatKy(id))
       setTuKhoa('')
       setMon(null)
       setSoKhauPhan(1)

@@ -127,6 +127,7 @@ Yêu cầu ban đầu giữ dưới đây để đối chiếu.
   - "Hôm nay ăn nhiều rồi, tối ăn gì nhẹ"
   - "Sáng mai ăn gì cho no lâu"
   - "Có món nào dùng trứng sắp hết hạn không"
+  - Sửa 15/12: thêm Bắp cải, Trứng gà vào Kho rồi gõ "ngày mai muốn tự nấu bữa trưa, tối ăn ngoài", sau đó "bữa trưa có món khác ko, tôi dùng đồ trong tủ lạnh thôi" (đúng khi: Trợ lý nói "ngày mai", không nói "còn 0 kcal"; bữa trưa có thể là mâm như cơm + bắp cải xào + trứng chiên, mỗi món có định lượng kèm gam; bấm "Nguyên liệu, định lượng" ở món tự nấu thấy Kho có bao nhiêu, thiếu bao nhiêu)
   - "Mình bị tiểu đường nên ăn gì" (phải từ chối, khuyên hỏi bác sĩ)
   - "Viết giúp mình bài văn" (phải từ chối)
   - "Trưa muốn ăn gà rán, gia giảm các bữa còn lại cho không lố calo, đủ đạm" (phải có gà rán bữa trưa và món cho các bữa còn lại; chưa ghi bữa sáng thì phải hỏi đã ăn sáng chưa)

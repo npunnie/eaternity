@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { BangNguyenLieu } from '../components/BangNguyenLieu'
 import { buaGiaoDien } from '../components/BuaGiaoDien'
 import { EstimateNote } from '../components/EstimateNote'
 import { homNay, kho } from '../data'
+import { ngayCua } from '../data/ngay'
 import { anMon, nauCongThuc } from '../data/hanhDong'
 import { goiTroLy, tomTatTraLoi, troLyLaGia } from '../data/troLy'
 import { vi } from '../i18n/vi'
-import { tapCoSan } from '../lib/kho'
+import { baoDaGhi, baoDaGhiDong } from '../lib/suKien'
+import { tapLuonCo } from '../lib/thietBi'
 import { tongDinhDuong } from '../lib/nhatKy'
 import { tinhMucTieu } from '../lib/nutrition'
 import {
@@ -19,13 +22,15 @@ import {
   tongThucDon,
   troLyGia,
   ungVienChoBua,
+  noiHomNay,
   type DauVaoBoiCanh,
   type CauHoi,
   type MonTrongThucDon,
+  type PhanMam,
   type TinNhan,
   type TraLoiTroLy,
 } from '../lib/troLy'
-import type { Bua, CongThuc, DinhDuong, HoSo, LoKho, MonAn, NhatKyCoMon } from '../types'
+import type { Bua, CongThuc, Ngay, DinhDuong, HoSo, LoKho, MonAn, NhatKyCoMon } from '../types'
 
 const t = vi.pages.troLy
 const tenBua = vi.pages.goiYMon.buaLuaChon
@@ -35,7 +40,7 @@ const mucTieuTam: DinhDuong = { kcal: 2000, proteinG: 60, carbG: 260, fatG: 65 }
 type DuLieu = { mon: MonAn[]; congThuc: CongThuc[]; lo: LoKho[]; hoSo: HoSo | null; nk: NhatKyCoMon[] }
 type Dong =
   | { vai: 'nguoi'; noiDung: string }
-  | { vai: 'tro_ly'; traLoi: TraLoiTroLy; daLam: Partial<Record<Bua, string>>; daTraLoi?: boolean }
+  | { vai: 'tro_ly'; traLoi: TraLoiTroLy; daLam: Partial<Record<Bua, string>>; daTraLoi?: boolean; ngayMai?: boolean }
 
 export function TroLy() {
   const ngay = homNay()
@@ -76,7 +81,7 @@ export function TroLy() {
       monAn: dl.mon,
       congThuc: dl.congThuc,
       lo: dl.lo,
-      coSan: tapCoSan(dl.mon),
+      coSan: tapLuonCo(dl.mon),
       mucTieuNgay: dl.hoSo ? tinhMucTieu(dl.hoSo).mucTieu : mucTieuTam,
       daAn: tongDinhDuong(dl.nk),
       monDaAn: dl.nk.map((n) => ({ bua: n.bua, ten: n.mon.ten })),
@@ -91,7 +96,9 @@ export function TroLy() {
     if (!q || !dauVao || dangGui) return
     if (!laTraLoi) cauGoc.current = q
     // Bối cảnh theo câu vừa gõ: bữa được hỏi và món khớp loại món ("bún") có trong ứng viên.
-    const moiTinh = taoBoiCanh({ ...dauVao, cau: cauGoc.current })
+    const truocMai = dong.findLast((d) => d.vai === 'tro_ly')
+    const ngayMai = truocMai?.vai === 'tro_ly' && !!truocMai.ngayMai && !noiHomNay(q)
+    const moiTinh = taoBoiCanh({ ...dauVao, cau: cauGoc.current, ngayMai })
     // Giữ món của thực đơn lượt trước trong ứng viên, để AI đổi một bữa mà vẫn giữ được các bữa khác.
     const daChon = dong.flatMap((d) => (d.vai === 'tro_ly' ? d.traLoi.thucDon.map((m) => m.ungVien) : []))
     const ids = new Set(moiTinh.ungVien.map((u) => u.id))
@@ -120,7 +127,7 @@ export function TroLy() {
         }
       : await goiTroLy(lichSu, boiCanhCau)
     setDangGui(false)
-    if (kq.ok) setDong([...moi, { vai: 'tro_ly', traLoi: kq.duLieu, daLam: {} }])
+    if (kq.ok) setDong([...moi, { vai: 'tro_ly', traLoi: kq.duLieu, daLam: {}, ngayMai: boiCanhCau.keHoach === 'ngay_mai' }])
     else {
       setLoi(kq.thongBao.startsWith('AI đang bận') ? t.aiBan : kq.thongBao)
       setGuiLai(q)
@@ -134,25 +141,66 @@ export function TroLy() {
     void gui(cau)
   }
 
-  const lam = async (i: number, m: MonTrongThucDon, viec: 'an' | 'len') => {
+  /** Món trong mâm chưa có trong bảng món: lưu thành món ước tính để ghi được Nhật ký, thực đơn. */
+  const monCuaPhan = async (p: PhanMam) =>
+    p.monId ??
+    (
+      await kho.luuMonUocTinh({
+        ten: p.ten,
+        loai: 'mon_an',
+        khauPhan: '1 phần',
+        khauPhanG: null,
+        khuVuc: 'tu_nau',
+        nguyenLieu: [],
+        nhan: [],
+        nguon: t.nguonMam,
+        kcal: p.kcal,
+        proteinG: p.proteinG,
+        carbG: 0,
+        fatG: p.fatG,
+      })
+    ).id
+
+  const lam = async (i: number, m: MonTrongThucDon, viec: 'an' | 'len', ngayMai = false) => {
     if (!dl) return
     const id = m.ungVien.id.slice(2)
+    const ngayLam: Ngay = ngayMai ? ngayCua(new Date(Date.now() + 86_400_000)) : ngay
     try {
       let bao: string
-      if (viec === 'len') {
+      if (m.ungVien.mam) {
+        const ids: string[] = []
+        for (const p of m.ungVien.mam) {
+          const monId = await monCuaPhan(p)
+          if (viec === 'len') await kho.themThucDon({ ngay: ngayLam, bua: m.bua, congThucId: null, monId })
+          else
+            ids.push(
+              (await kho.themNhatKy({ ngay, bua: m.bua, monId, soKhauPhan: 1, cachNhap: p.uocTinh ? 'uoc_tinh' : 'tay' })).id,
+            )
+        }
+        if (viec === 'an')
+          baoDaGhi({
+            nhan: vi.khung.daGhi(m.ungVien.ten),
+            lam: async () => {
+              for (const x of ids) await kho.xoaNhatKy(x)
+            },
+          })
+        bao = viec === 'len' ? (ngayMai ? t.daLenMai : t.daLen) : t.daAn
+      } else if (viec === 'len') {
         await kho.themThucDon({
-          ngay,
+          ngay: ngayLam,
           bua: m.bua,
           ...(m.ungVien.id.startsWith('c:') ? { congThucId: id, monId: null } : { congThucId: null, monId: id }),
         })
-        bao = t.daLen
+        bao = ngayMai ? t.daLenMai : t.daLen
+        if (m.ungVien.thieuTen?.length) bao += ` ${t.vaoDiCho(m.ungVien.thieuTen.join(', ').toLowerCase())}`
       } else if (m.ungVien.id.startsWith('c:')) {
         const ct = dl.congThuc.find((c) => c.id === id)
         if (!ct) return
         await nauCongThuc(kho, ct, ngay, m.bua)
         bao = t.daNau
       } else {
-        await anMon(kho, id, ngay, m.bua)
+        const d = await anMon(kho, id, ngay, m.bua)
+        baoDaGhiDong(vi.khung.daGhi(m.ungVien.ten), [d.id], (id) => kho.xoaNhatKy(id))
         bao = t.daAn
       }
       setDong((ds) =>
@@ -164,6 +212,16 @@ export function TroLy() {
     }
   }
 
+  const monTheoId = useMemo(() => new Map((dl?.mon ?? []).map((m) => [m.id, m])), [dl])
+  /** Nguyên liệu và định lượng của món tự nấu, so với Kho. */
+  const nguyenLieuCua = (m: MonTrongThucDon) => {
+    const ct = m.ungVien.id.startsWith('c:') ? dl?.congThuc.find((c) => c.id === m.ungVien.id.slice(2)) : undefined
+    if (!ct || !dl) return null
+    return (
+      <BangNguyenLieu nho nguyenLieu={ct.nguyenLieu} monTheoId={monTheoId} lo={dl.lo} coSan={tapLuonCo(dl.mon)} ngay={ngay} />
+    )
+  }
+
   const goiYDau = boiCanh?.buaConLai.length ? t.goiYDau : [t.hoiConLai]
 
   return (
@@ -173,6 +231,22 @@ export function TroLy() {
           <h1 className="text-2xl font-bold lg:text-3xl">{t.title}</h1>
           {troLyLaGia && <p className="mt-1 text-xs font-semibold text-amber-700">{t.gia}</p>}
         </div>
+        <div className="flex shrink-0 items-center gap-2">
+        {dong.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setDong([])
+              setCau('')
+              setGuiLai('')
+              cauGoc.current = ''
+            }}
+            disabled={dangGui}
+            className="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold hover:bg-cream disabled:opacity-50"
+          >
+            {t.batDauLai}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setMeo((x) => !x)}
@@ -183,6 +257,7 @@ export function TroLy() {
         >
           💡
         </button>
+        </div>
       </div>
       {meo && (
         <ul className="list-disc rounded-xl bg-white px-6 py-3 text-sm lg:max-w-3xl">
@@ -216,7 +291,9 @@ export function TroLy() {
               daLam={d.daLam}
               daTraLoi={!!d.daTraLoi || dangGui}
               onTraLoi={(nd) => void gui(nd, true)}
-              onLam={(m, v) => void lam(i, m, v)}
+              ngayMai={!!d.ngayMai}
+              nguyenLieu={nguyenLieuCua}
+              onLam={(m, v) => void lam(i, m, v, !!d.ngayMai)}
               onHoi={(q) => void gui(q)}
             />
           ),
@@ -285,6 +362,8 @@ function TraLoi({
   traLoi,
   daLam,
   daTraLoi,
+  ngayMai,
+  nguyenLieu,
   onTraLoi,
   onLam,
   onHoi,
@@ -292,6 +371,8 @@ function TraLoi({
   traLoi: TraLoiTroLy
   daLam: Partial<Record<Bua, string>>
   daTraLoi: boolean
+  ngayMai: boolean
+  nguyenLieu: (m: MonTrongThucDon) => ReactNode
   onTraLoi: (noiDung: string) => void
   onLam: (m: MonTrongThucDon, viec: 'an' | 'len') => void
   onHoi: (q: string) => void
@@ -310,21 +391,43 @@ function TraLoi({
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs text-muted">
-                {tenBua[m.bua].ten} · {m.ungVien.cach === 'tu_nau' ? t.tuNau : t.anNgoai}
+                {ngayMai && `${t.ngayMai} · `}
+                {tenBua[m.bua].ten} · {m.ungVien.mam ? t.mamKho : m.ungVien.cach === 'tu_nau' ? t.tuNau : t.anNgoai}
               </p>
-              <p className="font-semibold">{m.ungVien.ten}</p>
+              {m.ungVien.mam ? (
+                <ul className="flex flex-col">
+                  {m.ungVien.mam.map((p) => (
+                    <li key={p.ten} className="font-semibold">
+                      {p.uocTinh && <span className="text-[#235673]">✦ </span>}
+                      {p.ten}
+                      <span className="text-xs font-normal text-muted">
+                        {p.dinhLuong && ` · ${p.dinhLuong}`} · {so(p.kcal)} kcal
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="font-semibold">{m.ungVien.ten}</p>
+              )}
               <p className="text-xs text-muted">
                 {t.so(so(m.ungVien.kcal), so(m.ungVien.proteinG))}
                 {m.lyDo && ` · ${m.lyDo}`}
               </p>
             </div>
           </div>
+          {nguyenLieu(m) && (
+            <details className="rounded-lg bg-cream px-3 py-2">
+              <summary className="cursor-pointer text-xs font-semibold">{t.xemNguyenLieu}</summary>
+              <div className="mt-2">{nguyenLieu(m)}</div>
+            </details>
+          )}
           {daLam[m.bua] ? (
             <p role="status" className="text-xs font-semibold text-brand">
               {daLam[m.bua]}
             </p>
           ) : (
             <div className="flex flex-wrap gap-2">
+              {!ngayMai && (
               <button
                 type="button"
                 onClick={() => onLam(m, 'an')}
@@ -332,6 +435,7 @@ function TraLoi({
               >
                 {m.ungVien.id.startsWith('c:') ? t.nau : t.an}
               </button>
+              )}
               <button
                 type="button"
                 onClick={() => onLam(m, 'len')}
@@ -339,12 +443,14 @@ function TraLoi({
               >
                 {t.lenMon}
               </button>
+              {!m.ungVien.mam && (
               <Link
                 to={duongDanBoLoc(boLocTheoMon(m))}
                 className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold hover:border-brand"
               >
                 {t.taoBoLoc}
               </Link>
+              )}
             </div>
           )}
         </div>

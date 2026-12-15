@@ -35,7 +35,7 @@ export async function goiTroLy(tinNhan: TinNhan[], boiCanh: BoiCanh): Promise<Ke
       return { ok: false, thongBao: loi?.thong_bao ?? 'Trợ lý chưa trả lời được, thử lại sau.' }
     }
     if (!data?.ok) return { ok: false, thongBao: data?.thong_bao ?? 'Trợ lý chưa trả lời được, thử lại sau.' }
-    const traLoi = kiemTraTraLoi(data.du_lieu, boiCanh.ungVien)
+    const traLoi = kiemTraTraLoi(data.du_lieu, boiCanh.ungVien, boiCanh.bangMon)
     return traLoi ? { ok: true, duLieu: traLoi } : { ok: false, thongBao: 'Trợ lý trả lời sai định dạng, thử hỏi lại.' }
   } catch {
     return { ok: false, thongBao: 'Mất kết nối, thử lại sau.' }
