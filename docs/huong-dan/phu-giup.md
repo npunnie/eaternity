@@ -140,6 +140,11 @@ Yêu cầu ban đầu giữ dưới đây để đối chiếu.
 - Mỗi ngày mở link web, dùng như người thật: nhập hồ sơ, ghi bữa, xin gợi ý, chụp ảnh, thêm đồ vào Kho.
 - **Gặp lỗi:** chụp màn hình, ghi vào tab Lỗi: `nguoi_thu`, `man_hinh`, `da_lam_gi`, `mong_doi`, `thuc_te`, `muc_do` (nặng / vừa / nhẹ), `anh`.
 - Dùng một trình duyệt cố định: xóa dữ liệu trình duyệt là mất nhật ký.
+- **Thử thêm từ 16/12 (bản theo demo):**
+  - Nút "+" (thanh dưới) hoặc "+ Ghi món" (menu trái): gõ món, chụp ảnh, thêm nước. Ghi xong có nút Hoàn tác.
+  - Lên món: bấm một món, bấm ô nguyên liệu nhà đã có, "Thêm vào thực đơn". Mở Kho, tab Đi chợ: đồ còn thiếu phải có ở đó.
+  - Lên món, ô "✦ Muốn nấu với nguyên liệu khác?": gõ "trứng, cà chua" hoặc nguyên liệu lạ. Ghi lại: công thức có định lượng dễ đo không, kcal có hợp lý không.
+  - Hồ sơ, Nhắc đồ sắp hết hạn: bật, bấm "Gửi thử thông báo". Ghi lại máy, trình duyệt và có thấy thông báo không.
 
 ## Gói 10: Buổi người dùng thử (15/12)
 

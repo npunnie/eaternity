@@ -37,6 +37,14 @@ Viết lại ngày 9/12. Từ 9/12 phần của C gộp vào đây: A làm cùng
 - Kho theo demo: Kho nhà mình, ô Nhập kho 3 kiểu, Luôn có, Chống lãng phí, lọc Sắp hết hạn. Trợ lý có nút Bắt đầu lại; Gợi ý món có link "Ngại lọc? Nhắn cho ✦ Trợ lý".
 - Merge xong, GitHub Action tự deploy lại `tro-ly` lên prod.
 
+**Sửa 15/12 (khung và các màn theo demo, PR `feat/khung-demo`):**
+- Khung: menu trái 210 px có nút "+ Ghi món"; điện thoại có thanh trên (ngày, Trợ lý, Hồ sơ) và thanh dưới có nút "+" ở giữa. Nút "+" mở bảng "Mình đã ăn gì?" (Chụp ảnh món, + 250 ml nước, gõ món, link Menu quán, Nhập Kho bằng ảnh, Thử "nếu…").
+- Vị trí và cỡ nút theo demo ở Tổng quan, Nhật ký (4 bữa 2 cột, "+ Thêm", "Xóa"), Gợi ý món (tab Bữa này / Lên món, ô Bữa và Nấu từ Kho, lưới 3 cột), Chụp ảnh, Trợ lý, What-if (kết quả bên phải), Hồ sơ (nút Lưu bên phải). Hướng dẫn mỗi màn nằm sau nút 💡.
+- Lên món: bấm món mở bảng "Nhà đã có gì? Bấm ô để đánh dấu"; ô đánh dấu "Có ở nhà" được thêm vào Kho, phần còn thiếu vào Đi chợ. Chọn hôm nay / ngày mai, bữa, rồi "Thêm vào thực đơn" hoặc "Nấu luôn".
+- ✦ Tìm công thức: hàm mới `tim-cong-thuc` (prompt ở `supabase/functions/tim-cong-thuc/prompt.ts`). Gõ nguyên liệu ("khoai tây, phô mai"), AI trả 1–3 công thức có định lượng kèm gam. Công thức AI lưu trên máy (bảng recipes chỉ server ghi được). Nguyên liệu không có trong bảng món thì app báo "Nhớ tự mua", không vào Đi chợ.
+- Nhắc đồ sắp hết hạn (Hồ sơ): Bật/Tắt, giờ 7:00 / 17:00 / 20:00, báo trước 1 hoặc 2 ngày, "Gửi thử thông báo". Chỉ nhắc khi app đang mở hoặc mở lại sau giờ nhắc, mỗi ngày 1 lần; chưa có Web Push từ server (bản sau).
+- PR mở thì Action deploy `tim-cong-thuc` lên dev; merge thì lên prod.
+
 1. Nhờ B hoặc người trong nhóm duyệt PR #37 (main đang khóa, cần 1 người duyệt), rồi merge.
 2. Deploy hàm lên dev, sau đó lên prod. Thay `<ref>` bằng mã project:
    - `npx supabase login`
