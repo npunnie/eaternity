@@ -10,7 +10,7 @@ import { BangNguyenLieu } from '../components/BangNguyenLieu'
 import { vi } from '../i18n/vi'
 import { baoDaGhiDong } from '../lib/suKien'
 import { lapDanhSachDiCho } from '../lib/diCho'
-import { khopPhongCach, khopTim, locTuKhoa, type BoLocAI, type PhongCach } from '../lib/goiYLoc'
+import { boLocTrong, khopPhongCach, khopTim, locTuKhoa, type BoLocAI, type PhongCach } from '../lib/goiYLoc'
 import { buaTheoGio, type Bua, type CachAn } from '../lib/goiYMon'
 import { trangThaiCongThuc } from '../lib/kho'
 import { tapLuonCo } from '../lib/thietBi'
@@ -118,10 +118,12 @@ export function GoiYMon() {
     try {
       const kq = await ai.goiYLoc(cau, bua)
       if (kq.ok && kq.duLieu.tuChoi) return setBaoAI(kq.duLieu.tuChoi)
-      // AI lỗi hoặc hết lượt: tự lọc bằng từ khóa trong câu.
-      const b = kq.ok ? kq.duLieu : locTuKhoa(cau)
+      // AI lỗi, hết lượt, hoặc trả bộ lọc trống dù câu có từ khóa rõ: lọc bằng từ khóa trong câu.
+      const tuKhoa = locTuKhoa(cau)
+      const dungAI = kq.ok && !(boLocTrong(kq.duLieu) && !boLocTrong(tuKhoa))
+      const b = dungAI ? kq.duLieu : tuKhoa
       datBoLoc(b)
-      setBaoAI(kq.ok ? b.hieuLa || t.aiDaLoc : t.aiLocTuKhoa)
+      setBaoAI(dungAI ? b.hieuLa || t.aiDaLoc : t.aiLocTuKhoa)
     } finally {
       setDangHoiAI(false)
     }

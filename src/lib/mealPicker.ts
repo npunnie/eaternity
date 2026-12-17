@@ -144,12 +144,14 @@ export function chonMon(v: DauVaoChonMon): GoiY[] {
     return 0
   }
   const soThieu = (g: GoiY) => (g.kieu === 'tu_nau' ? g.trangThai.thieu.length : 0)
+  // Nấu từ Kho (nút "Nấu gì với đồ này?"): món dùng đồ sắp hết hạn lên đầu.
+  const dungDoGap = (g: GoiY) => (g.kieu === 'tu_nau' && g.trangThai.cuuDo > 0 ? 1 : 0)
   return ds
     .filter((g) => loc.every((l) => datTieuChi(g.dd, l)))
     .sort(
       (a, b) =>
         theo(a.dd, b.dd) ||
-        (v.nauTuKho ? soThieu(a) - soThieu(b) : 0) ||
+        (v.nauTuKho ? dungDoGap(b) - dungDoGap(a) || soThieu(a) - soThieu(b) : 0) ||
         b.diem - a.diem,
     )
 }

@@ -65,6 +65,12 @@ describe('chonMon', () => {
     // 1 dòng nguyên liệu hết hạn hôm nay: doGap = 1, cứu đồ = 1 / 1,2; dòng kia còn 12 ngày: 0.
     expect(ds[0].diem - ds[1].diem).toBeCloseTo(trongSo.doSapHetHan / 1.2)
   })
+  it('Nấu từ Kho: món dùng đồ sắp hết hạn lên đầu, trước món đủ đồ không dùng (feedback 17/12)', () => {
+    const hai = [ct('r_khong', 'Trứng chiên', [['trung_b', 2]]), ct('r_gap', 'Trứng cà', [['trung', 2], ['ca_chua_x', 1]])]
+    const lo2 = [lo('a', 'trung', 2, HOM), lo('c', 'trung_b', 2, '2026-12-30')]
+    const ds = chonMon({ ...dauVao, congThuc: hai, lo: lo2, nauTuKho: true })
+    expect(ten(ds)).toEqual(['r_gap', 'r_khong'])
+  })
   it('đồ uống ở bữa chính bị trừ điểm, ở bữa phụ thì không', () => {
     const trua = chonMon({ ...dauVao, cachAn: 'an_ngoai' })
     expect(ten(trua).at(-1)).toBe('tra_sua')

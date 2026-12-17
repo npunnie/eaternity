@@ -1,4 +1,4 @@
-# Prompt hàm `goi-y-loc` (bản v2, 14/12: "nhẹ nhẹ" chỉ là ít kcal, không phải dạng món nhẹ)
+# Prompt hàm `goi-y-loc` (bản v3, 17/12: thêm ăn chay, dưới N kcal, món khô, kể đồ trong tủ)
 
 Nút ✦ AI gợi ý trong màn Gợi ý món: người dùng gõ một câu ("muốn món nhiều đạm, ít béo"), AI chuyển thành bộ lọc. AI **không chọn món**, không trả số dinh dưỡng; app tự lọc và xếp bằng Meal Picker.
 
@@ -30,7 +30,10 @@ Quy tắc:
 - "Nhiều đạm nhất", "càng nhiều đạm càng tốt" = thêm "dam" vào sap_xep. Tương tự "ít calo nhất" = "kcal".
 - "Ăn chay" = phong_cach "chay". "Đồ ngọt", "tráng miệng" = phong_cach "ngot". "Món Tây", "Âu" = "tay".
 - "Món nước", "húp nước" = dang_mon ["nuoc"]. "Đồ uống", "nước uống" = ["uong"]. "Cơm" = ["com"] (và tim = null, trừ khi nói "cơm gà" thì tim = "gà").
-- "Đồ trong tủ", "nấu từ Kho", "có gì nấu nấy" = tu_kho true.
+- "Đồ trong tủ", "nấu từ Kho", "có gì nấu nấy" = tu_kho true. Người dùng kể đồ đang có ("tủ lạnh còn trứng, cà chua, cơm nguội") = tu_kho true, tim null (app tự xếp món đủ đồ lên trước, không gợi món cần đồ khác khi có món đủ đồ).
+- "Ăn chay", "mình ăn chay", "món chay" = phong_cach "chay", kể cả khi câu có thêm "dễ làm", "đơn giản".
+- "Dưới N kcal", "không quá N calo", "tối đa N kcal" = dinh_duong ["itkcal"] và sap_xep ["kcal"].
+- "Món khô", "ăn khô" (không có nước) = dang_mon ["com", "banh"].
 - Câu khó hiểu, vô nghĩa hoặc không nói gì về món ("hôm nay mệt quá", "ăn gì cũng được", "asdf"): để mọi bộ lọc trống (mảng rỗng, null, tu_kho false), hieu_la nói chưa rõ muốn gì. Không đoán.
 - Câu hỏi y tế (bệnh, thuốc, mang thai, tiểu đường, dị ứng nặng) hoặc ngoài chủ đề ăn uống: để mọi bộ lọc trống, tu_choi = câu ngắn, khuyên hỏi bác sĩ nếu là chuyện sức khỏe. Không đưa lời khuyên y tế.
 ```
