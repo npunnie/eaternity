@@ -85,17 +85,21 @@ export function khopTim(ten: string, tim: string | null): boolean {
 const TU_DANG_MON: [RegExp, DangMon][] = [
   [/\b(bun|pho|mi|hu tieu|mien|canh|mon nuoc|nuoc leo)\b/, 'nuoc'],
   [/\bcom\b/, 'com'],
+  // "Món khô" = không phải món nước: cơm, bánh.
+  [/\b(mon kho|an kho|do kho)\b/, 'com'],
+  [/\b(mon kho|an kho|do kho)\b/, 'banh'],
   [/\b(banh mi|sandwich|burger|pizza)\b/, 'banh'],
   [/\b(an vat|an nhe|mon nhe|che|snack)\b/, 'nhe'],
   [/\b(uong|tra sua|tra|ca phe|nuoc ep|sinh to)\b/, 'uong'],
 ]
 const TU_DINH_DUONG: [RegExp, LocDinhDuong][] = [
   [/\b(dam|protein|tang co)\b/, 'dam'],
-  [/\b(it kcal|it calo|giam can|it nang luong)\b/, 'itkcal'],
+  [/\b(it kcal|it calo|giam can|it nang luong|nhe bung|an nhe)\b/, 'itkcal'],
+  [/\b(duoi|khong qua|toi da|it hon) \d+ ?(kcal|calo|cal)\b/, 'itkcal'],
   [/\b(it beo|it dau|it mo)\b/, 'itbeo'],
 ]
 const TU_PHONG_CACH: [RegExp, PhongCach][] = [
-  [/\bchay\b/, 'chay'],
+  [/\b(an chay|mon chay|do chay|thuan chay)\b/, 'chay'],
   [/\b(ngot|trang mieng)\b/, 'ngot'],
   [/\b(mon tay|kieu tay|mon au)\b/, 'tay'],
   [/\b(healthy|lanh manh|eat clean)\b/, 'healthy'],
@@ -109,8 +113,8 @@ export function locTuKhoa(cau: string): BoLocAI {
     dangMon: tim(TU_DANG_MON),
     phongCach: tim(TU_PHONG_CACH)[0] ?? null,
     dinhDuong: tim(TU_DINH_DUONG),
-    sapXep: [],
-    tuKho: /\b(tu lanh|trong kho|do co san|tu nau)\b/.test(k),
+    sapXep: /\b(duoi|khong qua|toi da|it hon) \d+ ?(kcal|calo|cal)\b/.test(k) ? ['kcal'] : [],
+    tuKho: /\b(tu lanh|trong kho|do co san|tu nau|con (trung|thit|rau|com))\b/.test(k),
     tim: null,
     hieuLa: '',
     tuChoi: null,
