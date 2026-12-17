@@ -37,6 +37,8 @@ Viết lại ngày 9/12. Từ 9/12 phần của C gộp vào đây: A làm cùng
 - Kho theo demo: Kho nhà mình, ô Nhập kho 3 kiểu, Luôn có, Chống lãng phí, lọc Sắp hết hạn. Trợ lý có nút Bắt đầu lại; Gợi ý món có link "Ngại lọc? Nhắn cho ✦ Trợ lý".
 - Merge xong, GitHub Action tự deploy lại `tro-ly` lên prod.
 
+**Sửa 15/12 (AI nhanh hơn, đọc log `tro-ly`):** log cho thấy `gemini-flash-latest` hay hết lượt (429) hoặc quá 20 giây; `gemini-flash-lite-latest` luôn trả 400 với cách tắt suy nghĩ cũ nên phải gọi lại 2 lần và chạy có suy nghĩ (6–7 giây); 23 giờ 15/12 cả hai model báo 503 (Google đông người dùng). Sửa trong `_shared/llm.ts`: thử thêm cách giảm suy nghĩ của Gemini 3 (`thinkingLevel: low`) và nhớ cách model nhận; 503 thì chờ 1,5 giây gọi lại 1 lần; mỗi lần gọi chờ tối đa 12 giây, cả lượt tối đa 25 giây; log ghi thời gian, số token. Merge xong Action deploy lại mọi hàm; xem Logs để lấy số giây trung bình cho pitch.
+
 **Sửa 15/12 (khung và các màn theo demo, PR `feat/khung-demo`):**
 - Khung: menu trái 210 px có nút "+ Ghi món"; điện thoại có thanh trên (ngày, Trợ lý, Hồ sơ) và thanh dưới có nút "+" ở giữa. Nút "+" mở bảng "Mình đã ăn gì?" (Chụp ảnh món, + 250 ml nước, gõ món, link Menu quán, Nhập Kho bằng ảnh, Thử "nếu…").
 - Vị trí và cỡ nút theo demo ở Tổng quan, Nhật ký (4 bữa 2 cột, "+ Thêm", "Xóa"), Gợi ý món (tab Bữa này / Lên món, ô Bữa và Nấu từ Kho, lưới 3 cột), Chụp ảnh, Trợ lý, What-if (kết quả bên phải), Hồ sơ (nút Lưu bên phải). Hướng dẫn mỗi màn nằm sau nút 💡.

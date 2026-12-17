@@ -1,8 +1,10 @@
 // Chuỗi model Gemini dùng chung cho các Edge Function.
-// Thử lần lượt các model trong secret `LLM_CHAIN`, mỗi model chờ tối đa `LLM_TIMEOUT` giây.
-// Gặp 429, 503, 404 (hoặc 5xx / timeout) thì chuyển model kế; gặp 400, 401, 403 thì dừng ngay.
-// Tắt "suy nghĩ" (thinkingBudget 0) cho nhanh: các hàm chỉ chọn trong danh sách và trả JSON ngắn.
-// Model không nhận cấu hình này (400) thì gọi lại đúng model đó, không kèm cấu hình.
+// Thử lần lượt các model trong secret `LLM_CHAIN`, mỗi lần gọi chờ tối đa `LLM_TIMEOUT` giây,
+// cả lượt không quá TONG_MS để người dùng không chờ quá lâu.
+// 503 (model đông người dùng) thì chờ 1,5 giây, gọi lại đúng model đó 1 lần rồi mới chuyển model kế.
+// 429, 404, 5xx khác, timeout thì chuyển model kế; 401, 403 thì dừng ngay.
+// Giảm "suy nghĩ" cho nhanh, thử lần lượt: thinkingBudget 0 (Gemini 2.5), thinkingLevel low (Gemini 3),
+// rồi không kèm cấu hình. Model trả 400 cho kiểu nào thì nhớ lại, lần sau bỏ qua kiểu đó.
 
 export type GeminiPart =
   | { text: string }
@@ -27,9 +29,15 @@ export type KetQuaLLM =
 export const THONG_BAO_AI_BAN = 'AI đang bận, hãy chọn món từ danh sách.'
 
 const CHUOI_MAC_DINH = ['gemini-flash-latest', 'gemini-flash-lite-latest']
-const TIMEOUT_MAC_DINH_MS = 20_000
+const TIMEOUT_MAC_DINH_MS = 12_000
+const TONG_MS = 25_000
 const MA_DUNG_NGAY = new Set([400, 401, 403])
 const MA_THU_MODEL_KE = new Set([429, 503, 404, 500, 502, 504])
+
+/** Các kiểu giảm "suy nghĩ", thử theo thứ tự; undefined là không kèm cấu hình. */
+const KIEU_SUY_NGHI: (Record<string, unknown> | undefined)[] = [{ thinkingBudget: 0 }, { thinkingLevel: 'low' }, undefined]
+/** Kiểu đầu tiên model nhận được (nhớ trong lúc hàm còn chạy). */
+const kieuTot = new Map<string, number>()
 
 function docChuoiModel(): string[] {
   const raw = Deno.env.get('LLM_CHAIN')
@@ -58,7 +66,10 @@ export async function goiLLM(opts: GoiLLMOptions): Promise<KetQuaLLM> {
   const chuoi = docChuoiModel()
   const timeoutMs = docTimeoutMs()
 
-  const goi = (model: string, tatSuyNghi: boolean) =>
+  const batDauLuot = Date.now()
+  const conLai = () => TONG_MS - (Date.now() - batDauLuot)
+
+  const goi = (model: string, kieu: number, choMs: number) =>
     fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -68,46 +79,63 @@ export async function goiLLM(opts: GoiLLMOptions): Promise<KetQuaLLM> {
         generationConfig: {
           responseMimeType: opts.responseMimeType ?? 'application/json',
           temperature: opts.temperature ?? 0.2,
-          ...(tatSuyNghi && { thinkingConfig: { thinkingBudget: 0 } }),
+          ...(KIEU_SUY_NGHI[kieu] && { thinkingConfig: KIEU_SUY_NGHI[kieu] }),
         },
       }),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(choMs),
     })
 
   for (const model of chuoi) {
-    try {
+    let daGoiLai503 = false
+    let kieu = kieuTot.get(model) ?? 0
+    while (conLai() > 1500) {
       const batDau = Date.now()
-      let res = await goi(model, true)
-      if (res.status === 400) {
-        console.error('Gemini', model, 400, 'thử lại không kèm thinkingConfig:', (await res.text()).slice(0, 200))
-        res = await goi(model, false)
-      }
+      try {
+        const res = await goi(model, kieu, Math.min(timeoutMs, conLai()))
+        const ms = Date.now() - batDau
 
-      if (MA_DUNG_NGAY.has(res.status)) {
-        console.error('Gemini', model, res.status, (await res.text()).slice(0, 300))
-        return {
-          ok: false,
-          status: res.status === 400 ? 400 : 500,
-          thongBao: res.status === 400 ? 'Yêu cầu gửi AI không hợp lệ.' : 'AI chưa được cấu hình đúng.',
+        if (res.status === 400 && kieu < KIEU_SUY_NGHI.length - 1) {
+          console.error('Gemini', model, 400, ms, 'ms, bỏ kiểu suy nghĩ', kieu, (await res.text()).slice(0, 120))
+          kieu += 1
+          kieuTot.set(model, kieu)
+          continue
         }
-      }
+        if (MA_DUNG_NGAY.has(res.status)) {
+          console.error('Gemini', model, res.status, (await res.text()).slice(0, 300))
+          return {
+            ok: false,
+            status: res.status === 400 ? 400 : 500,
+            thongBao: res.status === 400 ? 'Yêu cầu gửi AI không hợp lệ.' : 'AI chưa được cấu hình đúng.',
+          }
+        }
+        if (res.status === 503 && !daGoiLai503 && conLai() > 4000) {
+          console.error('Gemini', model, 503, ms, 'ms, chờ 1,5 s rồi gọi lại')
+          await res.body?.cancel()
+          daGoiLai503 = true
+          await new Promise((r) => setTimeout(r, 1500))
+          continue
+        }
+        if (MA_THU_MODEL_KE.has(res.status) || !res.ok) {
+          console.error('Gemini', model, res.status, ms, 'ms', (await res.text()).slice(0, 200))
+          break
+        }
 
-      if (MA_THU_MODEL_KE.has(res.status) || !res.ok) {
-        console.error('Gemini', model, res.status, (await res.text()).slice(0, 300))
-        continue
+        const data = await res.json()
+        const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('')
+        if (typeof text === 'string' && text.trim()) {
+          const u = data?.usageMetadata ?? {}
+          console.log('Gemini', model, 'ok', ms, 'ms', 'kiểu', kieu, 'token vào', u.promptTokenCount, 'ra', u.candidatesTokenCount, 'nghĩ', u.thoughtsTokenCount ?? 0, 'tổng lượt', Date.now() - batDauLuot, 'ms')
+          return { ok: true, text, model }
+        }
+        console.error('Gemini', model, 'empty response', ms, 'ms')
+        break
+      } catch (e) {
+        console.error('Gemini', model, String(e), Date.now() - batDau, 'ms')
+        break
       }
-
-      const data = await res.json()
-      const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('')
-      if (typeof text === 'string' && text.trim()) {
-        console.log('Gemini', model, 'ok', Date.now() - batDau, 'ms')
-        return { ok: true, text, model }
-      }
-      console.error('Gemini', model, 'empty response')
-    } catch (e) {
-      console.error('Gemini', model, String(e))
     }
   }
 
+  console.error('Gemini hết model, tổng lượt', Date.now() - batDauLuot, 'ms')
   return { ok: false, status: 503, thongBao: THONG_BAO_AI_BAN }
 }
