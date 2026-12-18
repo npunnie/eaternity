@@ -28,10 +28,11 @@ const laUocTinh = (d: Dong) => !d.mon || d.mon.laUocTinh
 const buaMacDinh = (ngay: Ngay): Bua => (ngay === homNay() ? buaTheoGio(new Date().getHours()) : 'trua')
 
 // Ô "Mình đã ăn gì?": gõ một câu, app tách món, tra danh sách trước, phần không có thì nhờ AI ước tính.
-export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void; nhung?: boolean }) {
-  const [cau, setCau] = useState('')
+// cauDau, buaDau: điền sẵn khi mở từ "+ Thêm" của Nhật ký mà món không có trong danh sách.
+export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void; nhung?: boolean; cauDau?: string; buaDau?: Bua }) {
+  const [cau, setCau] = useState(props.cauDau ?? '')
   const [ds, setDs] = useState<Dong[] | null>(null)
-  const [bua, setBua] = useState<Bua>(() => buaMacDinh(props.ngay))
+  const [bua, setBua] = useState<Bua>(() => props.buaDau ?? buaMacDinh(props.ngay))
   const [dangTinh, setDangTinh] = useState(false)
   const [dangLuu, setDangLuu] = useState(false)
   const [loi, setLoi] = useState('')
