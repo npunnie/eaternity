@@ -198,7 +198,7 @@ export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void; nhung?: boo
         <button
           type="submit"
           disabled={dangTinh || !cau.trim()}
-          className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white hover:bg-brand-strong disabled:opacity-60"
+          className="rounded-xl bg-cta px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white hover:bg-cta-strong disabled:opacity-60"
         >
           {dangTinh ? t.dangTinh : t.tinh}
         </button>
@@ -271,7 +271,7 @@ export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void; nhung?: boo
                 onClick={() => setBua(b)}
                 aria-pressed={bua === b}
                 className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
-                  bua === b ? 'border-brand bg-brand text-white' : 'border-line hover:bg-cream'
+                  bua === b ? 'border-accent bg-accent text-ink' : 'border-line hover:bg-cream'
                 }`}
               >
                 {tenBua[b].ten}
@@ -292,7 +292,7 @@ export function GhiBangChu(props: { ngay: Ngay; onDaLuu: () => void; nhung?: boo
               type="button"
               onClick={ghi}
               disabled={dangLuu || !hopLe}
-              className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+              className="rounded-xl bg-cta px-4 py-2.5 font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
             >
               {t.ghiVao(tenBua[bua].ten)}
             </button>

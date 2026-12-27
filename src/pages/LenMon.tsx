@@ -29,7 +29,7 @@ type MonMo = { kieu: 'ct'; c: CongThuc } | { kieu: 'ai'; a: CongThucAI } | { kie
 const nutPill = (bat: boolean) =>
   `min-h-9 rounded-full px-3.5 text-[13px] font-bold ${bat ? 'bg-white text-ink shadow-sm' : 'text-muted'}`
 const chip = (bat: boolean) =>
-  `min-h-9 rounded-full border px-3 text-[13px] font-semibold ${bat ? 'border-brand bg-brand text-white' : 'border-line bg-white'}`
+  `min-h-9 rounded-full border px-3 text-[13px] font-semibold ${bat ? 'border-accent bg-accent text-ink' : 'border-line bg-white'}`
 
 // Lên món theo demo: thực đơn đã lên ở đầu, 2 tab Nấu ở nhà / Ăn ngoài, ✦ Tìm công thức, bấm món để mở
 // "Nhà đã có gì?" (đánh dấu đồ đã có), chọn ngày + bữa rồi Thêm vào thực đơn; đồ còn thiếu vào Đi chợ.
@@ -181,7 +181,7 @@ export function LenMon() {
                             {homNayLa ? t.homNay : t.ngayMai}, {tenBua[m.bua].ten.toLowerCase()}
                           </p>
                           <p className="font-semibold">
-                            {ct?.nguon === 'ai' && <span className="text-[#235673]">✦ </span>}
+                            {ct?.nguon === 'ai' && <span className="text-[#293379]">✦ </span>}
                             {ten}
                           </p>
                         </div>
@@ -201,7 +201,7 @@ export function LenMon() {
                                 return t.daAn(ten)
                               })
                             }
-                            className="min-h-9 rounded-full bg-brand px-3.5 text-[13px] font-bold text-white hover:bg-brand-strong"
+                            className="min-h-9 rounded-full bg-cta px-3.5 text-[13px] font-bold text-white hover:bg-cta-strong"
                           >
                             {ct ? t.nau : t.an}
                           </button>
@@ -261,7 +261,7 @@ export function LenMon() {
                   <button
                     type="submit"
                     disabled={dangAI || !cauAI.trim()}
-                    className="min-h-11 shrink-0 rounded-xl bg-[#6B4BA8] px-3.5 text-sm font-bold text-white disabled:opacity-60"
+                    className="min-h-11 shrink-0 rounded-xl bg-[#293379] px-3.5 text-sm font-bold text-white disabled:opacity-60"
                   >
                     {t.timNut}
                   </button>
@@ -279,7 +279,7 @@ export function LenMon() {
                   ))}
                 </div>
                 {dangAI && (
-                  <p role="status" className="text-sm text-[#6B4BA8]">
+                  <p role="status" className="text-sm text-[#293379]">
                     {t.dangNghi}
                   </p>
                 )}
@@ -416,7 +416,7 @@ function TheMon(props: { tag: string; duDo: boolean; phu: string; ten: string; m
     >
       <span className="flex items-center gap-1.5">
         <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${props.duDo ? 'bg-brand-soft text-brand' : 'bg-[#FCEFD6] text-[#8A5A00]'}`}
+          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${props.duDo ? 'bg-brand-soft text-brand' : 'bg-[#FDEBD6] text-[#8A5A00]'}`}
         >
           {props.tag}
         </span>
@@ -587,20 +587,20 @@ function HopMon(props: {
 
         <div className="grid grid-cols-2 gap-1.5">
           {(['hom_nay', 'ngay_mai'] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={ngayLen === k} onClick={() => setNgayLen(k)} className={`min-h-10 rounded-[10px] border text-[13px] font-semibold ${ngayLen === k ? 'border-brand bg-brand text-white' : 'border-line'}`}>
+            <button key={k} type="button" aria-pressed={ngayLen === k} onClick={() => setNgayLen(k)} className={`min-h-10 rounded-[10px] border text-[13px] font-semibold ${ngayLen === k ? 'border-accent bg-accent text-ink' : 'border-line'}`}>
               {k === 'hom_nay' ? t.homNay : t.ngayMai}
             </button>
           ))}
         </div>
         <div className="grid grid-cols-4 gap-1.5">
           {(Object.keys(tenBua) as Bua[]).map((k) => (
-            <button key={k} type="button" aria-pressed={bua === k} onClick={() => setBua(k)} className={`min-h-10 rounded-[10px] border text-[13px] font-semibold ${bua === k ? 'border-brand bg-brand text-white' : 'border-line'}`}>
+            <button key={k} type="button" aria-pressed={bua === k} onClick={() => setBua(k)} className={`min-h-10 rounded-[10px] border text-[13px] font-semibold ${bua === k ? 'border-accent bg-accent text-ink' : 'border-line'}`}>
               {tenBua[k].ten.replace('Bữa ', '')}
             </button>
           ))}
         </div>
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-1.5">
-          <button type="button" onClick={themThucDon} className="min-h-12 rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-strong">
+          <button type="button" onClick={themThucDon} className="min-h-12 rounded-xl bg-cta text-sm font-bold text-white hover:bg-cta-strong">
             {t.themThucDon}
           </button>
           <button

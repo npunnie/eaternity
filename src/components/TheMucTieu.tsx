@@ -56,9 +56,9 @@ export function TheMucTieu({ kq, sua }: { kq: KetQuaMucTieu | null; sua?: SuaKca
           )}
           <dl className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4 lg:grid-cols-2">
             <O nhan="Protein" giaTri={`${kq.mucTieu.proteinG} g`} mau="bg-brand-soft" />
-            <O nhan="Carb" giaTri={`${kq.mucTieu.carbG} g`} mau="bg-[#FCEFD6]" />
-            <O nhan="Fat" giaTri={`${kq.mucTieu.fatG} g`} mau="bg-[#FBE5DF]" />
-            <O nhan={f.nuoc} giaTri={`${so(kq.mucTieu.nuocMl)} ml`} mau="bg-[#E1EEF7]" />
+            <O nhan="Carb" giaTri={`${kq.mucTieu.carbG} g`} mau="bg-[#FDEBD6]" />
+            <O nhan="Fat" giaTri={`${kq.mucTieu.fatG} g`} mau="bg-[#F6DCDA]" />
+            <O nhan={f.nuoc} giaTri={`${so(kq.mucTieu.nuocMl)} ml`} mau="bg-[#E4E6F3]" />
           </dl>
           {kq.duoiBMR ? (
             <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">

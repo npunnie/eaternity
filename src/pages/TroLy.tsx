@@ -255,7 +255,7 @@ export function TroLy() {
         aria-label={t.title}
         className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm lg:max-w-3xl lg:p-5"
       >
-        <p className="self-start rounded-2xl bg-[#EEF5FA] px-3 py-2 text-sm">
+        <p className="self-start rounded-2xl bg-[#EEEFF7] px-3 py-2 text-sm">
           {boiCanh
             ? t.chao(so(Math.max(boiCanh.conLai.kcal, 0)), so(Math.max(boiCanh.conLai.protein_g, 0)))
             : loi || t.dangTai}
@@ -281,7 +281,7 @@ export function TroLy() {
           ),
         )}
         {dangGui && (
-          <p className="self-start rounded-2xl bg-[#EEF5FA] px-3 py-2 text-sm text-[#235673]">{t.dangNghi}</p>
+          <p className="self-start rounded-2xl bg-[#EEEFF7] px-3 py-2 text-sm text-[#293379]">{t.dangNghi}</p>
         )}
         {loi && dl && (
           <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-red-700">
@@ -329,7 +329,7 @@ export function TroLy() {
             type="submit"
             disabled={dangGui || !cau.trim() || !boiCanh}
             aria-label={t.gui}
-            className="min-h-11 w-[52px] rounded-xl bg-brand text-lg text-white hover:bg-brand-strong disabled:opacity-60"
+            className="min-h-11 w-[52px] rounded-xl bg-cta text-lg text-white hover:bg-cta-strong disabled:opacity-60"
           >
             ➤
           </button>
@@ -376,7 +376,7 @@ function TraLoi({
 }) {
   const tong = tongThucDon(traLoi.thucDon)
   return (
-    <div className="flex max-w-full flex-col gap-2 self-start rounded-2xl bg-[#EEF5FA] p-3 text-sm sm:max-w-[90%]">
+    <div className="flex max-w-full flex-col gap-2 self-start rounded-2xl bg-[#EEEFF7] p-3 text-sm sm:max-w-[90%]">
       {traLoi.tuChoi ? <p>{traLoi.loiNhan || traLoi.tuChoi}</p> : traLoi.loiNhan && <p>{traLoi.loiNhan}</p>}
       {traLoi.cauHoi.length > 0 && <TracNghiem cauHoi={traLoi.cauHoi} khoa={daTraLoi} onGui={onTraLoi} />}
 
@@ -395,7 +395,7 @@ function TraLoi({
                 <ul className="flex flex-col">
                   {m.ungVien.mam.map((p) => (
                     <li key={p.ten} className="font-semibold">
-                      {p.uocTinh && <span className="text-[#235673]">✦ </span>}
+                      {p.uocTinh && <span className="text-[#293379]">✦ </span>}
                       {p.ten}
                       <span className="text-xs font-normal text-muted">
                         {p.dinhLuong && ` · ${p.dinhLuong}`} · {so(p.kcal)} kcal
@@ -428,7 +428,7 @@ function TraLoi({
               <button
                 type="button"
                 onClick={() => onLam(m, 'an')}
-                className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-strong"
+                className="rounded-lg bg-cta px-3 py-1.5 text-xs font-semibold text-white hover:bg-cta-strong"
               >
                 {m.ungVien.id.startsWith('c:') ? t.nau : t.an}
               </button>
@@ -473,7 +473,7 @@ function TraLoi({
               key={q}
               type="button"
               onClick={() => onHoi(q)}
-              className="rounded-full border border-[#C7DEEC] bg-white px-3 py-1 text-xs font-medium text-[#235673] hover:border-[#2F6E95]"
+              className="rounded-full border border-[#C9CDE6] bg-white px-3 py-1 text-xs font-medium text-[#293379] hover:border-[#293379]"
             >
               {q}
             </button>
@@ -502,7 +502,7 @@ function TracNghiem({ cauHoi, khoa, onGui }: { cauHoi: CauHoi[]; khoa: boolean; 
   const coTraLoi = dapAn.some((d) => d.length)
   const chip = (bat: boolean) =>
     `rounded-full border px-3 py-1 text-xs font-medium disabled:opacity-60 ${
-      bat ? 'border-brand bg-brand text-white' : 'border-[#C7DEEC] bg-white text-[#235673] hover:border-[#2F6E95]'
+      bat ? 'border-accent bg-accent text-ink' : 'border-[#C9CDE6] bg-white text-[#293379] hover:border-[#293379]'
     }`
   return (
     <form
@@ -552,7 +552,7 @@ function TracNghiem({ cauHoi, khoa, onGui }: { cauHoi: CauHoi[]; khoa: boolean; 
         <button
           type="submit"
           disabled={!coTraLoi}
-          className="self-start rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+          className="self-start rounded-lg bg-cta px-3 py-1.5 text-xs font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
         >
           {t.guiTraLoi}
         </button>

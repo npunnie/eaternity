@@ -45,7 +45,7 @@ export function BottomNav() {
             type="button"
             onClick={moGhiMon}
             aria-label={vi.khung.moGhiMon}
-            className="-mt-5 flex size-[58px] items-center justify-center rounded-full bg-brand text-3xl font-light text-white shadow-lg hover:bg-brand-strong"
+            className="-mt-5 flex size-[58px] items-center justify-center rounded-full bg-cta text-3xl font-light text-white shadow-lg hover:bg-cta-strong"
           >
             +
           </button>

@@ -7,7 +7,7 @@ const t = vi.nhacHan
 const GIO = [7, 17, 20]
 
 const chip = (on: boolean) =>
-  `min-h-10 rounded-full border px-3 text-[13px] font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-line bg-white'}`
+  `min-h-10 rounded-full border px-3 text-[13px] font-semibold ${on ? 'border-accent bg-accent text-ink' : 'border-line bg-white'}`
 
 /** Hồ sơ: bật/tắt nhắc, giờ nhắc, báo trước 1 hoặc 2 ngày, gửi thử. Lưu ngay trên máy này. */
 export function CaiDatNhacHan() {
@@ -71,7 +71,7 @@ export function CaiDatNhacHan() {
             void xin()
             baoNhacThu()
           }}
-          className="min-h-10 self-start rounded-full border border-[#BBD7E9] bg-[#EEF5FA] px-3.5 text-[13px] font-bold text-[#235673]"
+          className="min-h-10 self-start rounded-full border border-[#BBD7E9] bg-[#EEEFF7] px-3.5 text-[13px] font-bold text-[#293379]"
         >
           {t.guiThu}
         </button>

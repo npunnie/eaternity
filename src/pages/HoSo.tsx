@@ -167,7 +167,7 @@ export function HoSo() {
             type="submit"
             form="ho-so"
             disabled={trangThai === 'dangLuu'}
-            className="min-h-12 rounded-xl bg-brand px-4 text-[15px] font-bold text-white hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="min-h-12 rounded-xl bg-cta px-4 text-[15px] font-bold text-white hover:bg-cta-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {f.luu}
           </button>
@@ -202,7 +202,7 @@ export function HoSo() {
               setHoiLai(false)
               setTimeout(() => document.getElementById('kcalTuChon')?.focus(), 0)
             }}
-            className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-strong"
+            className="rounded-xl bg-cta px-4 py-2.5 font-semibold text-white hover:bg-cta-strong"
           >
             {f.chinhLai}
           </button>
@@ -244,7 +244,7 @@ function NhomNut<T extends string>(props: {
         <label
           key={k}
           className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-brand ${
-            props.giaTri === k ? 'border-brand bg-brand text-white' : 'border-line'
+            props.giaTri === k ? 'border-accent bg-accent text-ink' : 'border-line'
           }`}
         >
           <input

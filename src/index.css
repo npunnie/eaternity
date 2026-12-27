@@ -3,18 +3,28 @@
 /* Màu và font theo mẫu giao diện v2 (docs/interface/v2-dashboard-gon.jpg) */
 @theme {
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
-  --color-brand: #1e5b3a;
-  --color-brand-strong: #123b25;
-  --color-brand-soft: #e4efdf;
-  --color-cream: #f7f5ee;
-  --color-ink: #1f2a22;
-  --color-muted: #5a6a5e;
-  --color-line: #e2e0d6;
-  --color-carb: #e0a23a;
-  --color-fat: #e08a74;
+  /* Bảng màu Eatertinity (tab 2 doc giao diện, 27/12). */
+  --color-brand: #293379; /* chàm: menu, khối thương hiệu, chữ nhấn */
+  --color-brand-strong: #1c2457;
+  --color-brand-soft: #fcefc7; /* nền nhấn nhẹ (vàng nhạt) */
+  --color-cta: #b81817; /* đỏ: nút chính, Ghi món */
+  --color-cta-strong: #8f1110;
+  --color-accent: #e5a300; /* vàng: đang chọn, nút phụ */
+  --color-orange: #ee7302;
+  --color-nutri: #a6af32; /* xanh dinh dưỡng: tiến độ tốt */
+  --color-leaf: #607829;
+  --color-cream: #faf5e8;
+  --color-ink: #000000;
+  --color-muted: #4f4f5a;
+  --color-line: #e6dfcb;
+  --color-carb: #e5a300;
+  --color-fat: #ee7302;
 }
 
 body {
   @apply text-ink font-sans antialiased;
-  background: linear-gradient(160deg, #f1f6ea 0%, #f7f5ee 45%, #eef4e6 100%) fixed;
+  /* Kem ấm, sọc dọc rất nhạt (cách nhau 16 px). */
+  background-color: #faf5e8;
+  background-image: repeating-linear-gradient(90deg, transparent 0 15px, rgb(170 140 80 / 0.07) 15px 16px);
+  background-attachment: fixed;
 }

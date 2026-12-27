@@ -141,13 +141,13 @@ export function GoiYMon() {
         <TieuDeTrang ten={t.title} meo={t.meo} />
         <Link
           to="/tro-ly"
-          className="flex min-h-8 items-center rounded-full border border-[#C7DEEC] bg-white px-3 text-xs font-semibold text-[#235673]"
+          className="flex min-h-8 items-center rounded-full border border-[#C9CDE6] bg-white px-3 text-xs font-semibold text-[#293379]"
         >
           {t.nganLoc}
         </Link>
       </div>
       <div role="tablist" aria-label={t.kieuGoiY} className="flex gap-1 self-start rounded-full bg-white p-1 shadow-sm">
-        <span role="tab" aria-selected="true" className="flex min-h-9 items-center rounded-full bg-brand px-3.5 text-[13px] font-semibold text-white">
+        <span role="tab" aria-selected="true" className="flex min-h-9 items-center rounded-full bg-accent px-3.5 text-[13px] font-semibold text-ink">
           {t.tabBuaNay}
         </span>
         <Link role="tab" aria-selected="false" to="/len-mon" className="flex min-h-9 items-center rounded-full px-3.5 text-[13px] font-semibold">
@@ -156,7 +156,7 @@ export function GoiYMon() {
       </div>
 
       {tuTroLy && (
-        <p className="rounded-xl bg-[#EEF5FA] px-4 py-3 text-sm text-[#235673] lg:max-w-3xl">{t.locTuTroLy}</p>
+        <p className="rounded-xl bg-[#EEEFF7] px-4 py-3 text-sm text-[#293379] lg:max-w-3xl">{t.locTuTroLy}</p>
       )}
       {loi && (
         <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -206,7 +206,7 @@ export function GoiYMon() {
             nauTuKho ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-brand'
           }`}
         >
-          <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-[#E1EEF7] text-xl" aria-hidden="true">
+          <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-[#E4E6F3] text-xl" aria-hidden="true">
             🧊
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
@@ -231,7 +231,7 @@ export function GoiYMon() {
           <button
             type="submit"
             disabled={dangHoiAI || !cauAI.trim()}
-            className="min-h-[46px] rounded-xl bg-[#2F6E95] px-3.5 text-[13px] font-bold whitespace-nowrap text-white disabled:opacity-60"
+            className="min-h-[46px] rounded-xl bg-[#293379] px-3.5 text-[13px] font-bold whitespace-nowrap text-white disabled:opacity-60"
           >
             {dangHoiAI ? t.aiDangLoc : t.aiGoiY}
           </button>
@@ -253,7 +253,7 @@ export function GoiYMon() {
               aria-pressed={cachAn === k}
               onClick={() => setCachAn(k)}
               className={`min-h-[38px] shrink-0 rounded-full border px-3 text-[13px] font-semibold whitespace-nowrap ${
-                cachAn === k ? 'border-brand bg-brand text-white' : 'border-line bg-white'
+                cachAn === k ? 'border-accent bg-accent text-ink' : 'border-line bg-white'
               }`}
             >
               {nhan}
@@ -271,7 +271,7 @@ export function GoiYMon() {
       </div>
 
       {baoAI && (
-        <p role="status" className="flex items-center gap-2 rounded-xl bg-[#EEF5FA] px-4 py-3 text-sm text-[#235673] lg:max-w-3xl">
+        <p role="status" className="flex items-center gap-2 rounded-xl bg-[#EEEFF7] px-4 py-3 text-sm text-[#293379] lg:max-w-3xl">
           <span className="flex-1">
             ✦ {baoAI}
             {ai.laGia && ` ${t.aiGia}`}
@@ -363,7 +363,7 @@ export function GoiYMon() {
           <button
             type="button"
             onClick={() => setMo('')}
-            className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-strong"
+            className="rounded-xl bg-cta px-4 py-2.5 font-semibold text-white hover:bg-cta-strong"
           >
             {t.xemMon(ds?.length ?? 0)}
           </button>
@@ -393,7 +393,7 @@ function nhanKho(g: GoiY, tenMon: ReadonlyMap<string, string>): { chu: string; m
   if (thieu.length)
     return {
       chu: t.thieu(thieu.map((x) => (tenMon.get(x.monId) ?? x.monId).toLowerCase()).join(', ')),
-      mau: 'bg-[#FCEFD6]',
+      mau: 'bg-[#FDEBD6]',
     }
   const gap = dung.filter((x) => x.conNgay !== null && x.conNgay <= 1)
   if (gap.length)
@@ -500,7 +500,7 @@ function HopChiTiet(props: {
         <p className="text-right text-sm text-muted">{t.phanTramNgay(so((g.dd.kcal / mucTieuNgay.kcal) * 100))}</p>
       </div>
       <div className="flex flex-col gap-2">
-        <Thanh nhan="Protein" co={g.dd.proteinG} muc={mucTieuNgay.proteinG} mau="bg-brand" />
+        <Thanh nhan="Protein" co={g.dd.proteinG} muc={mucTieuNgay.proteinG} mau="bg-nutri" />
         <Thanh nhan="Carb" co={g.dd.carbG} muc={mucTieuNgay.carbG} mau="bg-carb" />
         <Thanh nhan="Fat" co={g.dd.fatG} muc={mucTieuNgay.fatG} mau="bg-fat" />
       </div>
@@ -543,7 +543,7 @@ function HopChiTiet(props: {
             type="button"
             disabled={dangLam}
             onClick={() => an(g.mon.id, g.mon.ten)}
-            className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+            className="rounded-xl bg-cta px-4 py-2.5 font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
           >
             {t.anMonNay(tenBua)}
           </button>
@@ -553,7 +553,7 @@ function HopChiTiet(props: {
               type="button"
               disabled={dangLam}
               onClick={() => nau(g.congThuc)}
-              className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+              className="rounded-xl bg-cta px-4 py-2.5 font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
             >
               {tt && tt.thieu.length ? t.nauDuThieu : t.nauMonNay}
             </button>
@@ -604,7 +604,7 @@ function NhomChip<T extends string>(props: {
 }) {
   const chip = (dangChon: boolean) =>
     `flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${
-      dangChon ? 'border-brand bg-brand text-white' : 'border-line hover:bg-cream'
+      dangChon ? 'border-accent bg-accent text-ink' : 'border-line hover:bg-cream'
     }`
   return (
     <fieldset>

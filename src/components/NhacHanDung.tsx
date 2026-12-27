@@ -67,7 +67,7 @@ export function NhacHanDung() {
             <Link
               to="/goi-y-mon?kho=1"
               onClick={dong}
-              className="flex min-h-9 items-center rounded-full bg-[#2F6E95] px-3 text-xs font-bold text-white"
+              className="flex min-h-9 items-center rounded-full bg-[#293379] px-3 text-xs font-bold text-white"
             >
               {t.goiYMon}
             </Link>

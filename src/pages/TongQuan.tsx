@@ -115,7 +115,7 @@ export function TongQuan() {
       {!dl && !loi && <p className="text-sm text-muted">{t.dangTai}</p>}
 
       {dl && dl.homNayNau.length > 0 && (
-        <section className="flex flex-col rounded-[18px] border border-[#F5CDB2] bg-[#FFF6EE] px-3.5 py-3">
+        <section className="flex flex-col rounded-[18px] border border-[#F5CDB2] bg-[#FEF3E7] px-3.5 py-3">
           <div className="flex items-center justify-between pb-1">
             <h2 className="text-[15px] font-bold">{t.homNayNau}</h2>
             <Link to="/len-mon" className="flex min-h-9 items-center rounded-full px-3 text-sm font-semibold text-brand hover:bg-white">
@@ -146,13 +146,13 @@ export function TongQuan() {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Link to="/chup-anh" className={`${the} flex flex-col gap-2 p-3 hover:ring-2 hover:ring-brand/30`}>
-                <span className="flex size-9 items-center justify-center rounded-xl bg-[#FFF0DC] text-lg" aria-hidden="true">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-[#FDEBD6] text-lg" aria-hidden="true">
                   📷
                 </span>
                 <span className="text-sm font-bold">{t.chupMon}</span>
               </Link>
               <Link to="/goi-y-mon" className={`${the} flex flex-col gap-2 p-3 hover:ring-2 hover:ring-brand/30`}>
-                <span className="flex size-9 items-center justify-center rounded-xl bg-[#F1E8FC] text-lg" aria-hidden="true">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-[#FCEFC7] text-lg" aria-hidden="true">
                   ✦
                 </span>
                 <span className="text-sm font-bold">{t.anGi}</span>
@@ -163,7 +163,7 @@ export function TongQuan() {
       )}
 
       {dl && (
-        <div className="flex items-start gap-2.5 rounded-2xl bg-[#EEF5FA] p-3 text-[13px] leading-normal">
+        <div className="flex items-start gap-2.5 rounded-2xl bg-[#EEEFF7] p-3 text-[13px] leading-normal">
           <span aria-hidden="true">💬</span>
           <span className="flex-1">
             <b>{t.nhanXet}</b> {nhanXet(dl)}{' '}
@@ -197,14 +197,14 @@ function TheKho({ lo, tenMon }: { lo: LoKho[]; tenMon: Map<string, string> }) {
   return (
     <section
       role={coGap ? 'alert' : undefined}
-      className={`flex items-center gap-3 overflow-hidden rounded-[22px] py-3.5 pl-2 pr-[18px] ${coGap ? 'bg-[#FFF1EA]' : 'bg-[#EEF5FA]'}`}
+      className={`flex items-center gap-3 overflow-hidden rounded-[22px] py-3.5 pl-2 pr-[18px] ${coGap ? 'bg-[#FEF0E4]' : 'bg-[#EEEFF7]'}`}
     >
       <span className="flex w-[88px] shrink-0 justify-center text-6xl" aria-hidden="true">
         🧊
       </span>
       <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <span className={`rounded-full px-2 py-[3px] text-[11px] font-bold ${coGap ? 'bg-[#C43A08] text-white' : 'bg-white text-[#235673]'}`}>
+          <span className={`rounded-full px-2 py-[3px] text-[11px] font-bold ${coGap ? 'bg-[#B81817] text-white' : 'bg-white text-[#293379]'}`}>
             {coGap ? t.khoCan : t.khoCo}
           </span>
           <h2 className="mt-1 text-lg font-bold leading-tight">
@@ -224,7 +224,7 @@ function TheKho({ lo, tenMon }: { lo: LoKho[]; tenMon: Map<string, string> }) {
         </div>
         <Link
           to={soMon ? '/goi-y-mon?kho=1' : '/kho'}
-          className={`flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-[22px] text-sm font-bold text-white ${coGap ? 'bg-[#C43A08] hover:bg-[#A33006]' : 'bg-brand hover:bg-brand-strong'}`}
+          className={`flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-[22px] text-sm font-bold text-white ${coGap ? 'bg-cta hover:bg-cta-strong' : 'bg-cta hover:bg-cta-strong'}`}
         >
           {coGap ? t.nauGi : soMon ? t.goiYTuKho : t.nhapKho}
         </Link>
@@ -241,12 +241,12 @@ function TheKhoNho({ lo }: { lo: LoKho[] }) {
   return (
     <Link to="/kho" className={`${the} flex flex-col gap-1.5 p-3 text-left hover:ring-2 hover:ring-brand/30`}>
       <span className="flex items-center gap-1.5">
-        <span className="flex size-[26px] items-center justify-center rounded-lg bg-[#E1EEF7] text-sm" aria-hidden="true">
+        <span className="flex size-[26px] items-center justify-center rounded-lg bg-[#E4E6F3] text-sm" aria-hidden="true">
           🧊
         </span>
         <span className="text-sm font-bold">{t.khoCo}</span>
       </span>
-      <span className={`text-sm font-semibold ${sap ? 'text-[#C43A08]' : ''}`}>{t.khoSap(sap)}</span>
+      <span className={`text-sm font-semibold ${sap ? 'text-[#B81817]' : ''}`}>{t.khoSap(sap)}</span>
       <span className="text-xs text-muted">{t.khoTong(new Set(con.map((l) => l.monId)).size)}</span>
     </Link>
   )
@@ -263,7 +263,7 @@ function TheDinhDuong({ muc, daAn }: { muc: KetQuaMucTieu | null; daAn: DinhDuon
         <p className="mt-3 text-sm text-muted">{t.chuaCoHoSo}</p>
         <Link
           to="/ho-so"
-          className="mt-3 inline-block rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong"
+          className="mt-3 inline-block rounded-xl bg-cta px-4 py-2.5 text-sm font-semibold text-white hover:bg-cta-strong"
         >
           {t.taoHoSo}
         </Link>
@@ -279,13 +279,13 @@ function TheDinhDuong({ muc, daAn }: { muc: KetQuaMucTieu | null; daAn: DinhDuon
       <div className="mt-3 flex items-center gap-4">
         <VongKcal daAn={daAn.kcal} mucTieu={m.kcal} />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <Thanh nhan="Protein" da={daAn.proteinG} muc={m.proteinG} mau="bg-brand" />
+          <Thanh nhan="Protein" da={daAn.proteinG} muc={m.proteinG} mau="bg-nutri" />
           <Thanh nhan="Carb" da={daAn.carbG} muc={m.carbG} mau="bg-carb" />
           <Thanh nhan="Fat" da={daAn.fatG} muc={m.fatG} mau="bg-fat" />
         </div>
       </div>
       <p
-        className={`mt-3 rounded-full px-3 py-[7px] text-center text-[13px] font-semibold ${con >= 0 ? 'bg-brand-soft text-brand' : 'bg-[#FBE5DF] text-[#9A3B25]'}`}
+        className={`mt-3 rounded-full px-3 py-[7px] text-center text-[13px] font-semibold ${con >= 0 ? 'bg-brand-soft text-brand' : 'bg-[#F6DCDA] text-[#B81817]'}`}
       >
         {con >= 0 ? t.con(so(con)) : t.vuot(so(-con))}
       </p>
@@ -306,7 +306,7 @@ function VongKcal({ daAn, mucTieu }: { daAn: number; mucTieu: number }) {
           cy="60"
           r={r}
           fill="none"
-          stroke={daAn > mucTieu ? '#E08A74' : '#1E5B3A'}
+          stroke={daAn > mucTieu ? '#E08A74' : '#607829'}
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={chuVi}
@@ -352,7 +352,7 @@ function TheNuoc(props: { nuoc: NuocUong[]; mucTieuMl: number | null; onThem: ()
   return (
     <section className={`${the} p-3`}>
       <h2 className="flex items-center gap-1.5 text-sm font-bold">
-        <span className="flex size-[26px] items-center justify-center rounded-lg bg-[#E1EEF7] text-sm" aria-hidden="true">
+        <span className="flex size-[26px] items-center justify-center rounded-lg bg-[#E4E6F3] text-sm" aria-hidden="true">
           💧
         </span>
         {t.nuoc}
@@ -361,12 +361,12 @@ function TheNuoc(props: { nuoc: NuocUong[]; mucTieuMl: number | null; onThem: ()
         {muc ? t.nuocMucTieu(so(da), so(muc)) : `${so(da)} ml`}
       </p>
       <div className="mt-1.5 h-1.5 rounded-full bg-[#EEEDE6]">
-        <div className="h-full rounded-full bg-[#4BA3D9]" style={{ width: `${tiLe * 100}%` }} />
+        <div className="h-full rounded-full bg-[#293379]" style={{ width: `${tiLe * 100}%` }} />
       </div>
       <button
         type="button"
         onClick={props.onThem}
-        className="mt-2.5 min-h-10 w-full rounded-full bg-[#E1EEF7] text-sm font-bold text-[#235673] hover:bg-[#CFE3F0]"
+        className="mt-2.5 min-h-10 w-full rounded-full bg-[#E4E6F3] text-sm font-bold text-[#293379] hover:bg-[#CFE3F0]"
       >
         {t.themNuoc}
       </button>
