@@ -23,8 +23,15 @@
 
 body {
   @apply text-ink font-sans antialiased;
-  /* Kem ấm, sọc dọc rất nhạt (cách nhau 16 px). */
-  background-color: #faf5e8;
-  background-image: repeating-linear-gradient(90deg, transparent 0 15px, rgb(170 140 80 / 0.07) 15px 16px);
+  /* Kem ấm, sọc dọc vàng nhạt như ảnh mẫu: mỗi chu kỳ 41 px, sọc đậm rộng ~16 px, mép mềm. */
+  background-color: #fffbe8;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #fffbe8 0px,
+    #fffbe8 18px,
+    #fcf5d6 22px,
+    #fcf5d6 37px,
+    #fffbe8 41px
+  );
   background-attachment: fixed;
 }

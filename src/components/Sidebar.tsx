@@ -24,7 +24,7 @@ export function Sidebar() {
                 end={n.to === '/'}
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-                    isActive ? `${n.activeBg} font-bold text-ink` : 'font-medium text-white/85 hover:bg-white/10'
+                    isActive ? `${n.activeBg} font-bold text-white` : 'font-medium text-white/85 hover:bg-white/10'
                   }`
                 }
               >

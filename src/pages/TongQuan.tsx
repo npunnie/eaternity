@@ -197,14 +197,14 @@ function TheKho({ lo, tenMon }: { lo: LoKho[]; tenMon: Map<string, string> }) {
   return (
     <section
       role={coGap ? 'alert' : undefined}
-      className={`flex items-center gap-3 overflow-hidden rounded-[22px] py-3.5 pl-2 pr-[18px] ${coGap ? 'bg-[#FEF0E4]' : 'bg-[#EEEFF7]'}`}
+      className={`flex items-center gap-3 overflow-hidden rounded-[22px] py-3.5 pl-2 pr-[18px] bg-brand text-white`}
     >
       <span className="flex w-[88px] shrink-0 justify-center text-6xl" aria-hidden="true">
         🧊
       </span>
       <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <span className={`rounded-full px-2 py-[3px] text-[11px] font-bold ${coGap ? 'bg-[#B81817] text-white' : 'bg-white text-[#293379]'}`}>
+          <span className={`rounded-full px-2 py-[3px] text-[11px] font-bold ${coGap ? 'bg-cta text-white' : 'bg-white/20 text-white'}`}>
             {coGap ? t.khoCan : t.khoCo}
           </span>
           <h2 className="mt-1 text-lg font-bold leading-tight">
@@ -219,12 +219,12 @@ function TheKho({ lo, tenMon }: { lo: LoKho[]; tenMon: Map<string, string> }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-sm text-muted">{soMon ? t.khoCoPhu : t.khoTrongPhu}</p>
+            <p className="mt-1 text-sm text-white/80">{soMon ? t.khoCoPhu : t.khoTrongPhu}</p>
           )}
         </div>
         <Link
           to={soMon ? '/goi-y-mon?kho=1' : '/kho'}
-          className={`flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-[22px] text-sm font-bold text-white ${coGap ? 'bg-cta hover:bg-cta-strong' : 'bg-cta hover:bg-cta-strong'}`}
+          className={`flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-accent px-[22px] text-sm font-bold text-ink hover:bg-[#cc9100]`}
         >
           {coGap ? t.nauGi : soMon ? t.goiYTuKho : t.nhapKho}
         </Link>

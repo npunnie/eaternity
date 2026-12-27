@@ -1,35 +1,52 @@
-// Rau củ quả trang trí ở 4 góc vùng nội dung (máy tính), hình phẳng theo bảng màu Eatertinity.
-// Chỉ để trang trí: ẩn với trình đọc màn hình, không nhận bấm, nằm dưới các thẻ.
-const DO = '#B81817'
-const CAM = '#EE7302'
-const VANG = '#E5A300'
-const XANH = '#A6AF32'
-const LA = '#607829'
-const CHAM = '#293379'
-const KEM = '#FCEFC7'
+import type { CSSProperties, ReactNode } from 'react'
 
-/** Cành lá nhỏ có quả mọng. */
-function NhanhLa({ x, y, xoay = 0 }: { x: number; y: number; xoay?: number }) {
+// Rau củ quả trang trí theo ảnh mẫu (27/12): rải ở 4 góc vùng nội dung trên máy tính.
+// Nằm dưới thẻ và chữ (chữ được phép đè lên). Ẩn với trình đọc màn hình, không nhận bấm.
+// Vị trí đo từ ảnh mẫu: tính từ mép trái vùng nội dung (sau menu 210 px) hoặc mép phải, trên, dưới.
+
+const TRAI = 210 // bề rộng menu trái
+
+function Hinh(props: { w: number; h: number; style: CSSProperties; children: ReactNode }) {
   return (
-    <g transform={`translate(${x} ${y}) rotate(${xoay})`}>
-      <path d="M0 0v26" stroke={LA} strokeWidth={2} />
-      <path d="M0 8C-12 2 -16 -6 -14 -12C-4 -10 0 -2 0 8Z" fill={XANH} />
-      <path d="M0 16C12 10 16 2 14 -4C4 -2 0 6 0 16Z" fill={LA} />
-      <path d="M0 24C-11 20 -15 13 -13 8C-4 9 0 16 0 24Z" fill={XANH} />
-      <circle cx="0" cy="-14" r="5" fill={DO} />
-    </g>
+    <svg width={props.w} height={props.h} viewBox={`0 0 ${props.w} ${props.h}`} className="absolute" style={props.style}>
+      {props.children}
+    </svg>
   )
 }
 
-/** Lá cải xoăn màu chàm. */
-function LaCai({ x, y, xoay = 0 }: { x: number; y: number; xoay?: number }) {
+/** Cành lá nhỏ: 4 lá xanh nhạt và quả mọng hồng. */
+function CanhLa({ qua }: { qua: 'tren' | 'duoi' }) {
+  const la = (x: number, y: number, xoay: number) => (
+    <g transform={`translate(${x} ${y}) rotate(${xoay})`}>
+      <path d="M0 0C6 -6 16 -6 22 0C16 6 6 6 0 0Z" fill="#A9C97B" />
+      <path d="M2 0H19" stroke="#E4EFC9" strokeWidth={1.2} />
+    </g>
+  )
   return (
-    <g transform={`translate(${x} ${y}) rotate(${xoay})`} opacity={0.8}>
-      <path
-        d="M0 0C6 -10 16 -14 22 -10C20 -18 28 -26 36 -22C38 -30 48 -32 52 -26C58 -30 66 -26 64 -18C72 -16 72 -6 64 -4C70 2 64 10 56 8C56 16 46 18 42 12C38 20 28 20 26 12C20 18 10 14 12 6C4 8 -2 4 0 0Z"
-        fill={CHAM}
-      />
-      <path d="M2 2C20 -4 40 -10 62 -14" stroke="#fff" strokeOpacity={0.4} strokeWidth={2} fill="none" />
+    <>
+      {qua === 'tren' && <circle cx="22" cy="10" r="9" fill="#F590B0" />}
+      {la(2, 30, -20)}
+      {la(26, 32, -35)}
+      {la(8, 54, -70)}
+      {la(26, 50, 15)}
+      {qua === 'duoi' && <circle cx="30" cy="66" r="9" fill="#F590B0" />}
+    </>
+  )
+}
+
+/** Lá cải xoăn màu tím xanh: cuống giữa, các thùy tròn hai bên. */
+function LaCai() {
+  const C = '#6E77C1'
+  return (
+    <g fill={C}>
+      <path d="M2 26L64 22" stroke={C} strokeWidth={5} strokeLinecap="round" fill="none" />
+      {[12, 26, 40, 52].map((x, i) => (
+        <g key={x}>
+          <ellipse cx={x} cy={14 - i} rx={7} ry={11 - i} transform={`rotate(-25 ${x} ${14 - i})`} />
+          <ellipse cx={x + 4} cy={36 - i * 2} rx={7} ry={11 - i} transform={`rotate(25 ${x + 4} ${36 - i * 2})`} />
+        </g>
+      ))}
+      <ellipse cx={62} cy={22} rx={8} ry={7} />
     </g>
   )
 }
@@ -37,82 +54,114 @@ function LaCai({ x, y, xoay = 0 }: { x: number; y: number; xoay?: number }) {
 export function Decor() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden lg:block">
-      {/* Trên trái (cột hẹp cạnh menu): cà chua, đậu Hà Lan, cành lá */}
-      <svg width="86" height="210" viewBox="0 0 86 210" className="absolute top-2 left-[212px]">
-        <circle cx="42" cy="48" r="24" fill={CAM} />
-        <path d="M28 38C32 33 37 31 42 31" stroke="#fff" strokeOpacity={0.45} strokeWidth={4} strokeLinecap="round" fill="none" />
-        <path d="M42 26l4 -8l2 8l9 -2l-6 6l8 4l-10 0l1 9l-5 -7l-5 7l1 -9l-10 0l8 -4l-6 -6l9 2Z" fill={LA} />
-        <g transform="translate(44 112) rotate(-70)">
-          <path d="M-32 0C-21 -16 21 -16 32 0C21 14 -21 14 -32 0Z" fill={LA} />
-          <circle cx="-14" cy="0" r="6" fill={XANH} />
-          <circle cx="0" cy="0" r="6" fill={XANH} />
-          <circle cx="14" cy="0" r="6" fill={XANH} />
+      {/* ---- Trên trái ---- */}
+      {/* Cà chua */}
+      <Hinh w={64} h={70} style={{ left: TRAI + 16, top: 22 }}>
+        <circle cx="32" cy="40" r="27" fill="#EF5F1E" />
+        <path d="M32 16L28 4L36 6Z" fill="#2F7A33" />
+        <path d="M32 16C26 12 18 12 14 16C20 20 28 20 32 16ZM32 16C38 11 46 12 50 16C44 21 36 20 32 16Z" fill="#2F7A33" />
+      </Hinh>
+      {/* Đậu Hà Lan */}
+      <Hinh w={60} h={70} style={{ left: TRAI + 90, top: 22 }}>
+        <g transform="translate(30 35) rotate(-50)">
+          <path d="M-34 0C-24 -16 24 -16 36 -4C26 14 -20 16 -34 0Z" fill="#40872F" />
+          <circle cx="-14" cy="-2" r="7.5" fill="#8DBF4A" />
+          <circle cx="2" cy="-3" r="7.5" fill="#8DBF4A" />
+          <circle cx="18" cy="-4" r="7.5" fill="#8DBF4A" />
         </g>
-        <NhanhLa x={42} y={172} xoay={-10} />
-      </svg>
+      </Hinh>
+      {/* Cành lá + quả hồng */}
+      <Hinh w={56} h={76} style={{ left: TRAI + 18, top: 100 }}>
+        <CanhLa qua="tren" />
+      </Hinh>
 
-      {/* Trên phải: lá cải, ớt chuông vàng, lát dưa leo, cành lá */}
-      <svg width="190" height="250" viewBox="0 0 190 250" className="absolute top-2 right-0">
-        <LaCai x={18} y={44} xoay={20} />
-        <path d="M128 40C118 40 108 50 110 70C112 92 124 104 140 104C156 104 168 92 170 70C172 50 162 40 152 40C146 36 134 36 128 40Z" fill={VANG} />
-        <path d="M122 60C120 70 122 82 128 90" stroke="#fff" strokeOpacity={0.4} strokeWidth={4} strokeLinecap="round" fill="none" />
-        <path d="M140 40C140 30 144 24 150 20" stroke={LA} strokeWidth={5} strokeLinecap="round" fill="none" />
-        <path d="M128 42C134 34 146 34 152 42C146 46 134 46 128 42Z" fill={LA} />
-        <circle cx="150" cy="148" r="24" fill={LA} />
-        <circle cx="150" cy="148" r="19" fill="#E7EAC2" />
-        {[0, 60, 120, 180, 240, 300].map((g) => (
-          <ellipse key={g} cx="150" cy="139" rx="2.5" ry="4.5" fill={LA} transform={`rotate(${g} 150 148)`} />
+      {/* ---- Trên phải ---- */}
+      {/* Lá cải */}
+      <Hinh w={70} h={50} style={{ right: 98, top: 22 }}>
+        <g transform="rotate(12 35 25)">
+          <LaCai />
+        </g>
+      </Hinh>
+      {/* Ớt chuông vàng */}
+      <Hinh w={60} h={80} style={{ right: 28, top: 18 }}>
+        <path d="M30 14C30 8 33 3 37 1" stroke="#4E9A3A" strokeWidth={6} strokeLinecap="round" fill="none" />
+        <path
+          d="M10 22C18 16 26 18 30 20C34 18 42 16 50 22C56 28 56 46 54 60C52 72 44 76 30 74C16 76 8 72 6 60C4 46 4 28 10 22Z"
+          fill="#F5CF3A"
+        />
+        <path d="M30 20V66" stroke="#E9BD22" strokeWidth={2} opacity={0.6} />
+      </Hinh>
+      {/* Lát dưa leo */}
+      <Hinh w={50} h={50} style={{ right: 21, top: 106 }}>
+        <circle cx="25" cy="25" r="23" fill="#C6DE94" />
+        {[0, 72, 144, 216, 288].map((g) => (
+          <ellipse key={g} cx="25" cy="14" rx="4.5" ry="8" fill="#1F6B2F" transform={`rotate(${g} 25 25)`} />
         ))}
-        <NhanhLa x={154} y={206} xoay={15} />
-      </svg>
+      </Hinh>
+      {/* Cành lá + quả hồng */}
+      <Hinh w={56} h={76} style={{ right: 14, top: 172 }}>
+        <CanhLa qua="duoi" />
+      </Hinh>
 
-      {/* Dưới trái (cột hẹp cạnh menu): hành boa rô, củ cải, cà rốt */}
-      <svg width="86" height="330" viewBox="0 0 86 330" className="absolute bottom-0 left-[212px]">
-        <g transform="translate(38 0)">
-          <path d="M-8 86L-16 6L-5 4L-1 84Z" fill={LA} />
-          <path d="M1 86L4 0L15 2L10 86Z" fill={XANH} />
-          <path d="M8 88L24 14L33 18L17 90Z" fill={LA} />
-          <rect x="-7" y="84" width="22" height="32" rx="6" fill="#FFFFFF" stroke="#D9D3B8" strokeWidth={1.5} />
-          <rect x="-6" y="85" width="20" height="9" fill={XANH} opacity={0.6} />
-          <path d="M-1 116l-4 10M4 116v12M9 116l4 10" stroke="#B9AE88" strokeWidth={2} strokeLinecap="round" />
+      {/* ---- Dưới trái ---- */}
+      {/* Hành boa rô */}
+      <Hinh w={56} h={132} style={{ left: TRAI + 14, bottom: 96 }}>
+        <path d="M10 82L4 6L16 4L20 82Z" fill="#127244" />
+        <path d="M20 82L22 0L34 2L32 82Z" fill="#0E6038" />
+        <path d="M32 82L42 4L54 8L42 84Z" fill="#127244" />
+        <rect x="10" y="80" width="34" height="34" rx="4" fill="#CFE39A" />
+        <path d="M20 114v12M27 114v14M34 114v12" stroke="#7C83B4" strokeWidth={2.5} strokeLinecap="round" />
+      </Hinh>
+      {/* Củ cải hồng */}
+      <Hinh w={70} h={92} style={{ left: TRAI + 20, bottom: 8 }}>
+        <path d="M34 34C22 34 10 28 8 16C8 6 18 2 26 6C32 10 34 22 34 34Z" fill="#127244" />
+        <path d="M36 34C48 34 60 28 62 16C62 6 52 2 44 6C38 10 36 22 36 34Z" fill="#127244" />
+        <path d="M35 30C52 30 62 42 60 58C58 72 46 80 35 80C24 80 12 72 10 58C8 42 18 30 35 30Z" fill="#F292BD" />
+        <path d="M35 80V90" stroke="#F292BD" strokeWidth={3} strokeLinecap="round" />
+      </Hinh>
+      {/* Cà rốt */}
+      <Hinh w={96} h={80} style={{ left: TRAI + 98, bottom: 10 }}>
+        <g transform="translate(48 40) rotate(-38)">
+          <path d="M-46 2C-30 -2 10 -14 26 -14C36 -14 40 -2 34 8C22 16 -20 14 -44 8C-50 6 -50 4 -46 2Z" fill="#F57E3B" />
+          <path d="M34 -8L52 -18M36 -2L56 -6M34 4L52 8" stroke="#2F7A33" strokeWidth={4} strokeLinecap="round" />
         </g>
-        <g transform="translate(40 202)">
-          <path d="M-4 -24C-18 -36 -23 -48 -18 -55C-7 -50 -2 -38 -4 -24Z" fill={LA} />
-          <path d="M4 -24C16 -38 26 -44 33 -39C26 -28 16 -24 4 -24Z" fill={XANH} />
-          <path d="M0 -26C20 -26 27 -9 23 4C20 16 9 21 0 32C-9 21 -20 16 -23 4C-27 -9 -20 -26 0 -26Z" fill={DO} />
-          <path d="M-12 -11C-14 -4 -12 4 -9 7" stroke="#fff" strokeOpacity={0.45} strokeWidth={4} strokeLinecap="round" fill="none" />
-        </g>
-        <g transform="translate(50 290) rotate(-30)">
-          <path d="M-9 -34C-4 -39 4 -39 9 -34L2 34C1 38 -1 38 -2 34Z" fill={CAM} />
-          <path d="M-5 -17l6 2M-3 0l5 2M-2 17l4 1" stroke="#fff" strokeOpacity={0.45} strokeWidth={2.5} strokeLinecap="round" />
-          <path d="M0 -36C-5 -48 -3 -56 2 -60C5 -51 5 -43 0 -36Z" fill={LA} />
-          <path d="M2 -36C9 -46 15 -50 20 -48C17 -41 10 -36 2 -36Z" fill={XANH} />
-          <path d="M-2 -36C-10 -44 -17 -46 -20 -43C-15 -38 -9 -36 -2 -36Z" fill={XANH} />
-        </g>
-      </svg>
+      </Hinh>
 
-      {/* Dưới phải: lá cải, cam cắt lát, cà tím, chanh */}
-      <svg width="280" height="200" viewBox="0 0 280 200" className="absolute right-0 bottom-0">
-        <LaCai x={6} y={150} xoay={-10} />
-        <circle cx="232" cy="56" r="28" fill={CAM} />
-        <circle cx="232" cy="56" r="22" fill="#FDDDBA" />
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((g) => (
-          <path key={g} d="M232 56L232 36" stroke={CAM} strokeWidth={2.5} transform={`rotate(${g} 232 56)`} />
+      {/* ---- Dưới phải ---- */}
+      {/* Lá cải */}
+      <Hinh w={70} h={50} style={{ right: 175, bottom: 20 }}>
+        <g transform="rotate(-4 35 25)">
+          <LaCai />
+        </g>
+      </Hinh>
+      {/* Cam cắt lát */}
+      <Hinh w={58} h={58} style={{ right: 21, bottom: 97 }}>
+        <circle cx="29" cy="29" r="28" fill="#F07A1E" />
+        <circle cx="29" cy="29" r="23" fill="#FFCC95" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <path key={i} d="M29 29L29 9" stroke="#F07A1E" strokeWidth={2.5} transform={`rotate(${i * 45 + 22.5} 29 29)`} />
         ))}
-        <g transform="translate(168 132) rotate(35)">
-          <path d="M-8 -30C6 -34 16 -24 18 -8C22 14 24 34 10 46C-4 56 -24 50 -28 32C-32 14 -22 0 -18 -12C-16 -22 -14 -28 -8 -30Z" fill={CHAM} />
-          <path d="M-16 8C-20 18 -20 28 -14 36" stroke="#fff" strokeOpacity={0.35} strokeWidth={5} strokeLinecap="round" fill="none" />
-          <path d="M-18 -26C-8 -40 10 -40 18 -24C6 -20 -8 -20 -18 -26Z" fill={LA} />
-          <path d="M0 -34V-52" stroke={LA} strokeWidth={6} strokeLinecap="round" />
+        <circle cx="29" cy="29" r="3" fill="#F07A1E" />
+      </Hinh>
+      {/* Cà tím */}
+      <Hinh w={84} h={80} style={{ right: 80, bottom: 18 }}>
+        <g transform="translate(42 42) rotate(-28)">
+          <path d="M-36 6C-36 -8 -22 -16 -6 -14C6 -14 14 -22 26 -20C36 -18 38 -6 34 4C28 18 12 26 -6 26C-24 26 -36 20 -36 6Z" fill="#646BBB" />
+          <path d="M-24 4C-22 -2 -16 -6 -10 -6" stroke="#fff" strokeOpacity={0.4} strokeWidth={4} strokeLinecap="round" fill="none" />
+          <path d="M20 -22C26 -28 34 -28 38 -20C40 -12 34 -8 28 -10C24 -14 20 -16 20 -22Z" fill="#7DB043" />
+          <path d="M34 -24L40 -36" stroke="#7DB043" strokeWidth={4} strokeLinecap="round" />
         </g>
-        <g transform="translate(236 150) rotate(-25)">
-          <path d="M-32 0A32 32 0 0 0 32 0Z" fill={VANG} />
-          <path d="M-26 0A26 26 0 0 0 26 0Z" fill={KEM} />
+      </Hinh>
+      {/* Chanh cắt miếng */}
+      <Hinh w={80} h={80} style={{ right: 12, bottom: 8 }}>
+        <g transform="translate(44 30) rotate(-35)">
+          <path d="M-34 0A34 34 0 0 0 34 0Z" fill="#F5C518" />
+          <path d="M-28 0A28 28 0 0 0 28 0Z" fill="#FFE76A" />
           {[30, 60, 90, 120, 150].map((g) => (
-            <path key={g} d="M0 0L26 0" stroke={VANG} strokeWidth={2.5} transform={`rotate(${g})`} />
+            <path key={g} d="M0 0L28 0" stroke="#F5C518" strokeWidth={2} transform={`rotate(${g})`} />
           ))}
         </g>
-      </svg>
+      </Hinh>
     </div>
   )
 }
