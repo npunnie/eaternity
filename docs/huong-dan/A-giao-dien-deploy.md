@@ -41,6 +41,8 @@ Viết lại ngày 9/12. Từ 9/12 phần của C gộp vào đây: A làm cùng
 
 **Sửa 17/12 (feedback người test, dòng 1–5):** ✦ AI gợi ý món hiểu "ăn chay", "dưới N kcal" (lọc ít kcal, xếp ít kcal trước), "món khô" (cơm, bánh), câu kể đồ trong tủ (bật Nấu từ Kho); prompt `goi-y-loc` lên v3, và nếu AI trả bộ lọc trống mà câu có từ khóa rõ thì app tự lọc theo từ khóa. Nút "Nấu gì với đồ này?" ở Kho: món dùng đồ sắp hết hạn lên đầu. Merge xong Action tự deploy `goi-y-loc`.
 
+**PR 83 (feedback dòng 8, 9, 11, đã merge):** ✦ Trợ lý prompt v5 trả lời câu "nếu… thì sao" (thay cơm bằng khoai lang, ăn thêm 300 kcal trong 90 ngày, bỏ bữa sáng, 16:8) và "món X bao nhiêu calo" bằng số ước tính (7.700 kcal ≈ 1 kg), không báo chưa hiểu. Nhật ký → "+ Thêm": gõ món không có trong danh sách (bánh xèo, bún mắm) thì hiện ô ✦ Tính kcal điền sẵn tên món và bữa, AI ước tính rồi ghi.
+
 **Đổi màu 27/12 (theo tab 2 doc giao diện, chỉ đổi màu, không đổi bố cục):** bảng màu nằm ở `src/index.css` (`@theme`): chàm `brand` #293379 (menu trái, chữ nhấn), đỏ `cta` #B81817 (nút chính, + Ghi món), vàng `accent` #E5A300 (mục đang chọn, chip đã chọn, chữ đen), cam `orange` #EE7302, xanh `nutri` #A6AF32 (thanh tiến độ), xanh lá `leaf` #607829, chữ đen. Nền kem #FAF5E8 có sọc dọc rất nhạt cách 16 px. Icon và cành lá trang trí đổi sang các màu trên. Thêm nút mới: nút chính dùng `bg-cta hover:bg-cta-strong text-white`, nút đang chọn dùng `bg-accent text-ink`.
 
 **Sửa 15/12 (khung và các màn theo demo, PR `feat/khung-demo`):**

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { EstimateNote } from '../components/EstimateNote'
+import { GhiBangChu } from '../components/GhiBangChu'
 import { Modal } from '../components/Modal'
 import { TheCalo7Ngay } from '../components/TheCalo7Ngay'
 import { TieuDeTrang } from '../components/TieuDeTrang'
@@ -242,6 +243,17 @@ function HopThemMon(props: { bua: Bua | null; ngay: Ngay; onDong: () => void; on
             ))}
           </ul>
           {ketQua.length === 0 && <p className="text-sm text-muted">{t.khongThay}</p>}
+          {/* Món chưa có trong danh sách (bánh xèo, bún mắm…): nhờ ✦ AI ước tính số rồi ghi. */}
+          {ketQua.length === 0 && tuKhoa.trim() && props.bua && (
+            <GhiBangChu
+              key={tuKhoa.trim()}
+              nhung
+              ngay={props.ngay}
+              buaDau={props.bua}
+              cauDau={tuKhoa.trim()}
+              onDaLuu={props.onDaLuu}
+            />
+          )}
         </>
       ) : (
         <>
