@@ -41,6 +41,8 @@ Viết lại ngày 9/12. Từ 9/12 phần của C gộp vào đây: A làm cùng
 
 **Sửa 17/12 (feedback người test, dòng 1–5):** ✦ AI gợi ý món hiểu "ăn chay", "dưới N kcal" (lọc ít kcal, xếp ít kcal trước), "món khô" (cơm, bánh), câu kể đồ trong tủ (bật Nấu từ Kho); prompt `goi-y-loc` lên v3, và nếu AI trả bộ lọc trống mà câu có từ khóa rõ thì app tự lọc theo từ khóa. Nút "Nấu gì với đồ này?" ở Kho: món dùng đồ sắp hết hạn lên đầu. Merge xong Action tự deploy `goi-y-loc`.
 
+**PR 18/12 (feedback dòng 8, 9, 11, chờ A merge):** ✦ Trợ lý prompt v5 trả lời câu "nếu… thì sao" (thay cơm bằng khoai lang, ăn thêm 300 kcal trong 90 ngày, bỏ bữa sáng, 16:8) và "món X bao nhiêu calo" bằng số ước tính (7.700 kcal ≈ 1 kg), không báo chưa hiểu. Nhật ký → "+ Thêm": gõ món không có trong danh sách (bánh xèo, bún mắm) thì hiện ô ✦ Tính kcal điền sẵn tên món và bữa, AI ước tính rồi ghi.
+
 **Sửa 15/12 (khung và các màn theo demo, PR `feat/khung-demo`):**
 - Khung: menu trái 210 px có nút "+ Ghi món"; điện thoại có thanh trên (ngày, Trợ lý, Hồ sơ) và thanh dưới có nút "+" ở giữa. Nút "+" mở bảng "Mình đã ăn gì?" (Chụp ảnh món, + 250 ml nước, gõ món, link Menu quán, Nhập Kho bằng ảnh, Thử "nếu…").
 - Vị trí và cỡ nút theo demo ở Tổng quan, Nhật ký (4 bữa 2 cột, "+ Thêm", "Xóa"), Gợi ý món (tab Bữa này / Lên món, ô Bữa và Nấu từ Kho, lưới 3 cột), Chụp ảnh, Trợ lý, What-if (kết quả bên phải), Hồ sơ (nút Lưu bên phải). Hướng dẫn mỗi màn nằm sau nút 💡.

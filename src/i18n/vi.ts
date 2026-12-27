@@ -142,7 +142,7 @@ export const vi = {
       themVao: (bua: string) => `Thêm món vào ${bua.toLowerCase()}`,
       timMon: 'Tìm món',
       timMonGoiY: 'Ví dụ: phở, cơm gà',
-      khongThay: 'Không thấy món này trong danh sách.',
+      khongThay: 'Không thấy món này trong danh sách. Bấm ✦ bên dưới để AI ước tính số.',
       monUocTinh: '✦ AI ước tính',
       moiPhan: 'mỗi phần',
       soKhauPhan: 'Số khẩu phần',
