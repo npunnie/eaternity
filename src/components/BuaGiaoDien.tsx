@@ -7,10 +7,10 @@ export const buaGiaoDien: Record<Bua, { mau: string; icon: ReactNode }> = {
     mau: 'bg-[#FFF1CC]',
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
-        <path d="M5 17a7 7 0 0 1 14 0Z" fill="#F6C945" />
+        <path d="M5 17a7 7 0 0 1 14 0Z" fill="#E5A300" />
         <path
           d="M2 17h20M12 4v3M4.9 9.9l1.8 1.3M19.1 9.9l-1.8 1.3"
-          stroke="#E0A23A"
+          stroke="#E5A300"
           strokeWidth="1.8"
           strokeLinecap="round"
         />
@@ -18,13 +18,13 @@ export const buaGiaoDien: Record<Bua, { mau: string; icon: ReactNode }> = {
     ),
   },
   trua: {
-    mau: 'bg-[#FFE4CC]',
+    mau: 'bg-[#FDE6CF]',
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
-        <circle cx="12" cy="12" r="5" fill="#F28C28" />
+        <circle cx="12" cy="12" r="5" fill="#EE7302" />
         <path
           d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
-          stroke="#F28C28"
+          stroke="#EE7302"
           strokeWidth="1.8"
           strokeLinecap="round"
         />
@@ -32,16 +32,16 @@ export const buaGiaoDien: Record<Bua, { mau: string; icon: ReactNode }> = {
     ),
   },
   toi: {
-    mau: 'bg-[#E3E4FA]',
+    mau: 'bg-[#E4E6F3]',
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
         <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="#6E6FD8" />
-        <path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6Z" fill="#F6C945" />
+        <path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6Z" fill="#E5A300" />
       </svg>
     ),
   },
   phu: {
-    mau: 'bg-[#FDE3DC]',
+    mau: 'bg-[#F6DCDA]',
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
         <path d="M6 8h12l-1.4 12.2a1 1 0 0 1-1 .8H8.4a1 1 0 0 1-1-.8Z" fill="#F4A28C" />

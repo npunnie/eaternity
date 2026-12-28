@@ -147,7 +147,7 @@ export function NhapKhoAnh() {
               type="button"
               onClick={doc}
               disabled={dangDoc}
-              className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+              className="rounded-xl bg-cta px-4 py-2.5 text-sm font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
             >
               {dangDoc ? t.dangDoc : t.doc}
             </button>
@@ -208,7 +208,7 @@ export function NhapKhoAnh() {
                     </select>
                     <span className="mt-0.5 block truncate text-xs text-muted">
                       {d.tenGoc}
-                      {d.canhBao && <span className="ml-2 font-medium text-[#9A3B25]">⚠ {t.khongChac}</span>}
+                      {d.canhBao && <span className="ml-2 font-medium text-[#B81817]">⚠ {t.khongChac}</span>}
                     </span>
                   </span>
                   <span className="flex items-center gap-1 text-sm">
@@ -264,7 +264,7 @@ export function NhapKhoAnh() {
             type="button"
             onClick={nhap}
             disabled={!hopLe || dangLuu}
-            className="self-end rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+            className="self-end rounded-xl bg-cta px-4 py-2.5 font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
           >
             {t.nhap(chon.length)}
           </button>

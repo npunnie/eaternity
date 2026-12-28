@@ -21,7 +21,7 @@ import type { Bua, MonAn, Ngay, NhatKyCoMon } from '../types'
 
 const t = vi.pages.nhatKy
 const tenBua = vi.pages.goiYMon.buaLuaChon
-const MAU_BUA: Record<Bua, string> = { sang: '#E0A23A', trua: '#D9822B', toi: '#6A6FC9', phu: '#D9603B' }
+const MAU_BUA: Record<Bua, string> = { sang: '#E5A300', trua: '#EE7302', toi: '#6A6FC9', phu: '#D9603B' }
 
 export function NhatKy() {
   const [ngay, setNgay] = useState<Ngay>(homNay)
@@ -273,7 +273,7 @@ function HopThemMon(props: { bua: Bua | null; ngay: Ngay; onDong: () => void; on
                   onClick={() => setSoKhauPhan(k)}
                   aria-pressed={soKhauPhan === k}
                   className={`rounded-full border px-4 py-2 text-sm font-semibold ${
-                    soKhauPhan === k ? 'border-brand bg-brand text-white' : 'border-line hover:bg-cream'
+                    soKhauPhan === k ? 'border-accent bg-accent text-ink' : 'border-line hover:bg-cream'
                   }`}
                 >
                   {k.toLocaleString('vi-VN')}
@@ -294,7 +294,7 @@ function HopThemMon(props: { bua: Bua | null; ngay: Ngay; onDong: () => void; on
               type="button"
               onClick={luu}
               disabled={dangLuu}
-              className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+              className="rounded-xl bg-cta px-4 py-2.5 font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
             >
               {t.luu}
             </button>

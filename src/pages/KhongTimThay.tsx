@@ -6,7 +6,7 @@ export function KhongTimThay() {
   return (
     <div className="flex flex-col items-start gap-3">
       <h1 className="text-2xl font-bold">{t.title}</h1>
-      <Link to="/" className="rounded-xl bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-strong">
+      <Link to="/" className="rounded-xl bg-cta px-4 py-3 font-semibold text-white hover:bg-cta-strong">
         {t.back}
       </Link>
     </div>

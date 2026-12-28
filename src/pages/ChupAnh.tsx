@@ -115,7 +115,7 @@ export function ChupAnh() {
                   onClick={() => setBua(b)}
                   aria-pressed={bua === b}
                   className={`flex items-center gap-2 rounded-full border py-1.5 pr-4 pl-1.5 text-sm font-semibold ${
-                    bua === b ? 'border-brand bg-brand text-white' : 'border-line hover:bg-cream'
+                    bua === b ? 'border-accent bg-accent text-ink' : 'border-line hover:bg-cream'
                   }`}
                 >
                   <span className={`flex size-7 items-center justify-center rounded-full ${buaGiaoDien[b].mau}`}>
@@ -155,7 +155,7 @@ export function ChupAnh() {
                 type="button"
                 onClick={nhanDien}
                 disabled={tt.buoc === 'dangNhan'}
-                className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+                className="rounded-xl bg-cta px-4 py-2.5 text-sm font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
               >
                 {t.nhanDien}
               </button>
@@ -215,7 +215,7 @@ export function ChupAnh() {
                       onClick={() => setSoKhauPhan(k)}
                       aria-pressed={soKhauPhan === k}
                       className={`rounded-full border px-4 py-2 text-sm font-semibold ${
-                        soKhauPhan === k ? 'border-brand bg-brand text-white' : 'border-line hover:bg-cream'
+                        soKhauPhan === k ? 'border-accent bg-accent text-ink' : 'border-line hover:bg-cream'
                       }`}
                     >
                       {k.toLocaleString('vi-VN')}
@@ -241,7 +241,7 @@ export function ChupAnh() {
                   type="button"
                   onClick={() => luu(dangChon)}
                   disabled={dangLuu}
-                  className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
+                  className="rounded-xl bg-cta px-4 py-2.5 font-semibold text-white hover:bg-cta-strong disabled:opacity-60"
                 >
                   {t.luu}
                 </button>

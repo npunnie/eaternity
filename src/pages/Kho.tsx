@@ -23,13 +23,13 @@ type DuLieu = {
 
 const mauNhom: Record<NhomHan, string> = {
   qua_han: 'bg-red-50 text-red-800',
-  dung_ngay: 'bg-[#FCEFD6] text-[#8A5A00]',
+  dung_ngay: 'bg-[#FDEBD6] text-[#8A5A00]',
   trong_3_ngay: 'bg-brand-soft text-brand',
   con_dai: 'bg-cream text-muted',
 }
 
 const the = 'rounded-[18px] bg-white p-3.5 shadow-sm'
-const nutChinh = 'bg-brand font-bold text-white hover:bg-brand-strong'
+const nutChinh = 'bg-cta font-bold text-white hover:bg-cta-strong'
 const ngayThang = (n: string) => `${n.slice(8, 10)}/${n.slice(5, 7)}`
 const donVi = (m: MonAn | undefined) => m?.khauPhan.replace(/^1\s+/, '') ?? ''
 
@@ -108,7 +108,7 @@ export function Kho() {
             type="button"
             aria-selected={tab === k}
             onClick={() => setTab(k)}
-            className={`min-h-9 rounded-full px-3.5 text-[13px] font-bold ${tab === k ? 'bg-brand text-white' : ''}`}
+            className={`min-h-9 rounded-full px-3.5 text-[13px] font-bold ${tab === k ? 'bg-accent text-ink' : ''}`}
           >
             {k === 'co' ? t.dangCo : t.diChoSo(soCanMua)}
           </button>
@@ -424,7 +424,7 @@ function DangCo({
               aria-pressed={loc === k}
               onClick={() => setLoc(k)}
               className={`min-h-10 rounded-full border px-3 text-[13px] font-semibold ${
-                loc === k ? 'border-brand bg-brand text-white' : 'border-line bg-white'
+                loc === k ? 'border-accent bg-accent text-ink' : 'border-line bg-white'
               }`}
             >
               {t.loc[k]}

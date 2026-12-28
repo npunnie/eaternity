@@ -27,7 +27,7 @@ export function Layout() {
             <Link
               to="/tro-ly"
               aria-label={vi.khung.tenNgan.troLy}
-              className="ml-1.5 flex h-9 items-center gap-1 rounded-full border border-[#C7DEEC] bg-white px-2.5 text-xs font-bold text-[#235673]"
+              className="ml-1.5 flex h-9 items-center gap-1 rounded-full border border-[#C9CDE6] bg-white px-2.5 text-xs font-bold text-[#293379]"
             >
               <ChatIcon className="size-4" />
               {vi.khung.tenNgan.troLy}

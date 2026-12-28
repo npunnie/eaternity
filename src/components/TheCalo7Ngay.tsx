@@ -179,7 +179,7 @@ function BieuDo(props: { ds: NgayKcal[]; hom: Ngay; mucTieu: number | null; cao:
             className="flex h-full min-w-0 flex-1 flex-col items-center justify-end"
           >
             <div
-              className={`relative w-full max-w-9 rounded-t-md ${vuotMucTieu(x.kcal, mucTieu) ? 'bg-fat' : 'bg-brand'}`}
+              className={`relative w-full max-w-9 rounded-t-md ${vuotMucTieu(x.kcal, mucTieu) ? 'bg-fat' : 'bg-nutri'}`}
               style={{ height: x.kcal ? `${Math.max(4, (x.kcal / max) * 100)}%` : '0%' }}
             >
               <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-[10px] whitespace-nowrap text-muted">

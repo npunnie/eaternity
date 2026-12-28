@@ -103,13 +103,13 @@ export function WhatIf() {
           <button
             type="submit"
             disabled={dangHoi || !cau.trim()}
-            className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white hover:bg-brand-strong disabled:opacity-60"
+            className="rounded-xl bg-cta px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white hover:bg-cta-strong disabled:opacity-60"
           >
             {dangHoi ? t.dangTinh : t.tinhAI}
           </button>
         </form>
         {baoAI && (
-          <p role="status" className="rounded-xl bg-[#EEF5FA] px-3 py-2 text-sm text-[#235673]">
+          <p role="status" className="rounded-xl bg-[#EEEFF7] px-3 py-2 text-sm text-[#293379]">
             ✦ {baoAI}
           </p>
         )}
@@ -274,12 +274,12 @@ function BieuDo({ diem, tenCu, tenMoi }: { diem: DiemWhatIf[]; tenCu: string; te
             {t.ngayThu(n)}
           </text>
         ))}
-        <path d={duong('truoc')} fill="none" stroke="#C2410C" strokeWidth="2.5" />
+        <path d={duong('truoc')} fill="none" stroke="#B81817" strokeWidth="2.5" />
         <path d={duong('sau')} fill="none" stroke="#2F7D32" strokeWidth="2.5" />
       </svg>
       <figcaption className="flex flex-wrap gap-4 text-xs">
         <span className="flex items-center gap-1.5">
-          <span className="h-0.5 w-4 bg-[#C2410C]" aria-hidden="true" />
+          <span className="h-0.5 w-4 bg-[#B81817]" aria-hidden="true" />
           {t.giuThoiQuen(tenCu)}
         </span>
         <span className="flex items-center gap-1.5">
